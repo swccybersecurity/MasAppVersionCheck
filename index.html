@@ -7,288 +7,123 @@
 <title>MAS 資安標章｜iOS 版次比對工具</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
-
 :root {
-–bg: #f2f4f6;
-–surface: #ffffff;
-–border: #e0e4e9;
-–text: #1a1e24;
-–muted: #8a95a3;
-–accent: #006b45;
-–accent-light: #e6f4ef;
-–warn: #c0392b;
-–warn-light: #fdf0ef;
-–neutral-light: #f0f2f5;
-–orange: #e67e22;
-–orange-light: #fef6ec;
-–blue: #2563eb;
+  --bg:#f2f4f6;--surface:#fff;--border:#e0e4e9;--text:#1a1e24;--muted:#8a95a3;
+  --accent:#006b45;--accent-light:#e6f4ef;--warn:#c0392b;--warn-light:#fdf0ef;
+  --neutral-light:#f0f2f5;--orange:#e67e22;--orange-light:#fef6ec;--blue:#2563eb;
+  --yellow:#f39c12;--yellow-light:#fffbe6;
 }
-
-- { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: “Noto Sans TC”, sans-serif; background: var(–bg); color: var(–text); min-height: 100vh; font-size: 14px; }
-
-/* Header */
-header {
-background: var(–text);
-color: white;
-padding: 20px 32px;
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 16px;
-position: sticky;
-top: 0;
-z-index: 100;
-box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-}
-.header-title { font-size: 16px; font-weight: 700; letter-spacing: 0.02em; }
-.header-sub { font-size: 11px; color: #888; margin-top: 3px; font-family: “IBM Plex Mono”, monospace; }
-.header-right { display: flex; align-items: center; gap: 10px; }
-.badge { background: var(–accent); color: white; font-size: 10px; padding: 3px 9px; border-radius: 3px; font-family: “IBM Plex Mono”, monospace; letter-spacing: 0.05em; }
-.badge.ios { background: #0071e3; }
-
-/* Upload zone */
-.upload-section {
-background: white;
-border-bottom: 1px solid var(–border);
-padding: 16px 32px;
-display: flex;
-align-items: center;
-gap: 16px;
-flex-wrap: wrap;
-}
-.upload-label {
-display: inline-flex;
-align-items: center;
-gap: 8px;
-padding: 9px 18px;
-background: var(–bg);
-border: 1.5px dashed var(–border);
-border-radius: 6px;
-cursor: pointer;
-font-size: 13px;
-color: var(–muted);
-transition: all 0.15s;
-}
-.upload-label:hover { border-color: var(–accent); color: var(–accent); }
-.upload-label.loaded { border-style: solid; border-color: var(–accent); color: var(–accent); background: var(–accent-light); }
-#fileInput { display: none; }
-.upload-hint { font-size: 11.5px; color: var(–muted); }
-.data-source-tag {
-margin-left: auto;
-font-size: 11px;
-font-family: “IBM Plex Mono”, monospace;
-color: var(–muted);
-background: var(–bg);
-border: 1px solid var(–border);
-padding: 4px 10px;
-border-radius: 4px;
-}
-
-/* Main */
-main { padding: 24px 32px; max-width: 1280px; margin: 0 auto; }
-
-/* Stats */
-.stats { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-.stat {
-background: white;
-border: 1px solid var(–border);
-border-radius: 8px;
-padding: 14px 18px;
-flex: 1;
-min-width: 120px;
-border-top: 3px solid var(–border);
-}
-.stat.total { border-top-color: var(–text); }
-.stat.match { border-top-color: var(–accent); }
-.stat.mismatch { border-top-color: var(–warn); }
-.stat.nostore { border-top-color: var(–muted); }
-.stat.pending { border-top-color: var(–orange); }
-.stat .n {
-font-size: 30px;
-font-weight: 700;
-font-family: “IBM Plex Mono”, monospace;
-line-height: 1;
-}
-.stat.match .n { color: var(–accent); }
-.stat.mismatch .n { color: var(–warn); }
-.stat.nostore .n { color: var(–muted); }
-.stat.pending .n { color: var(–orange); }
-.stat .lbl { font-size: 11px; color: var(–muted); margin-top: 5px; }
-
-/* Controls */
-.controls {
-display: flex;
-gap: 10px;
-margin-bottom: 16px;
-flex-wrap: wrap;
-align-items: center;
-}
-.btn {
-display: inline-flex;
-align-items: center;
-gap: 7px;
-padding: 9px 18px;
-border: none;
-border-radius: 6px;
-font-family: “Noto Sans TC”, sans-serif;
-font-size: 13px;
-font-weight: 500;
-cursor: pointer;
-transition: all 0.15s;
-white-space: nowrap;
-}
-.btn-run { background: var(–accent); color: white; }
-.btn-run:hover { background: #005538; }
-.btn-run:disabled { background: #aaa; cursor: not-allowed; }
-.btn-stop { background: var(–warn); color: white; }
-.btn-stop:hover { background: #a93226; }
-.btn-reset { background: white; color: var(–text); border: 1px solid var(–border); }
-.btn-reset:hover { background: var(–bg); }
-.btn-export { background: #1a3a5c; color: white; }
-.btn-export:hover { background: #152d47; }
-.btn-export:disabled { background: #aaa; cursor: not-allowed; }
-
-.filters { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
-.f-btn {
-padding: 6px 13px;
-border: 1px solid var(–border);
-border-radius: 20px;
-background: white;
-font-size: 12px;
-cursor: pointer;
-font-family: “Noto Sans TC”, sans-serif;
-transition: all 0.15s;
-white-space: nowrap;
-}
-.f-btn.active { background: var(–text); color: white; border-color: var(–text); }
-
-/* Search */
-.search-bar {
-width: 100%;
-margin-bottom: 14px;
-display: flex;
-gap: 8px;
-}
-.search-bar input {
-flex: 1;
-padding: 8px 14px;
-border: 1px solid var(–border);
-border-radius: 6px;
-font-family: “Noto Sans TC”, sans-serif;
-font-size: 13px;
-outline: none;
-background: white;
-}
-.search-bar input:focus { border-color: var(–accent); }
-
-/* Progress */
-.progress-wrap {
-display: none;
-background: white;
-border: 1px solid var(–border);
-border-radius: 8px;
-padding: 14px 18px;
-margin-bottom: 16px;
-}
-.progress-wrap.show { display: block; }
-.progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.progress-txt { font-size: 12px; color: var(–muted); font-family: “IBM Plex Mono”, monospace; }
-.progress-pct { font-size: 13px; font-weight: 700; font-family: “IBM Plex Mono”, monospace; color: var(–accent); }
-.bar-bg { height: 6px; background: var(–bg); border-radius: 3px; overflow: hidden; }
-.bar-fill { height: 100%; background: var(–accent); border-radius: 3px; transition: width 0.3s; width: 0%; }
-.progress-sub { font-size: 11px; color: var(–muted); margin-top: 6px; }
-
-/* Table */
-.table-wrap {
-background: white;
-border: 1px solid var(–border);
-border-radius: 10px;
-overflow: hidden;
-overflow-x: auto;
-}
-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-thead { background: var(–text); color: white; position: sticky; top: 60px; }
-thead th {
-padding: 11px 14px;
-text-align: left;
-font-size: 11px;
-font-weight: 500;
-letter-spacing: 0.04em;
-white-space: nowrap;
-}
-tbody tr { border-bottom: 1px solid var(–border); transition: background 0.1s; }
-tbody tr:last-child { border-bottom: none; }
-tbody tr:hover { background: #fafbfc; }
-tbody tr.hidden { display: none; }
-td { padding: 10px 14px; vertical-align: middle; }
-.app-name { font-weight: 600; font-size: 13px; }
-.app-org { font-size: 11px; color: var(–muted); margin-top: 2px; }
-.ver-tag {
-font-family: “IBM Plex Mono”, monospace;
-font-size: 11.5px;
-padding: 2px 8px;
-border-radius: 4px;
-display: inline-block;
-}
-.ver-mas { background: var(–neutral-light); color: var(–text); }
-.ver-store { }
-.ver-store.loading { background: #f0f0f0; color: #bbb; animation: pulse 1.2s infinite; }
-.ver-store.match { background: var(–accent-light); color: var(–accent); }
-.ver-store.mismatch { background: var(–warn-light); color: var(–warn); }
-.ver-store.nostore { background: var(–neutral-light); color: var(–muted); }
-.ver-store.error { background: var(–orange-light); color: var(–orange); }
-
-.status-badge {
-display: inline-flex;
-align-items: center;
-gap: 4px;
-padding: 3px 9px;
-border-radius: 20px;
-font-size: 11px;
-font-weight: 500;
-white-space: nowrap;
-}
-.status-badge.match { background: var(–accent-light); color: var(–accent); }
-.status-badge.mismatch { background: var(–warn-light); color: var(–warn); }
-.status-badge.nostore { background: var(–neutral-light); color: var(–muted); }
-.status-badge.checking { background: #f5f5f5; color: #aaa; animation: pulse 1.2s infinite; }
-.status-badge.error { background: var(–orange-light); color: var(–orange); }
-
-.store-link { color: var(–blue); font-size: 11px; text-decoration: none; }
-.store-link:hover { text-decoration: underline; }
-
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
-
-/* Empty */
-.empty { text-align: center; padding: 60px 20px; color: var(–muted); }
-.empty .ico { font-size: 36px; margin-bottom: 12px; }
-
-/* Footer */
-.footnote { margin-top: 16px; font-size: 11px; color: var(–muted); line-height: 1.8; }
-
-/* Tooltip for mismatch */
-.diff-hint { font-size: 10px; color: var(–warn); margin-top: 2px; }
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;}
+header{background:var(--text);color:white;padding:20px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.header-title{font-size:16px;font-weight:700;letter-spacing:.02em;}
+.header-sub{font-size:11px;color:#888;margin-top:3px;font-family:"IBM Plex Mono",monospace;}
+.badge{background:var(--accent);color:white;font-size:10px;padding:3px 9px;border-radius:3px;font-family:"IBM Plex Mono",monospace;letter-spacing:.05em;}
+.badge.ios{background:#0071e3;}
+.badge.ver{background:#555;}
+.upload-section{background:white;border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.upload-label{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;background:var(--bg);border:1.5px dashed var(--border);border-radius:6px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;}
+.upload-label:hover{border-color:var(--accent);color:var(--accent);}
+.upload-label.loaded{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+#fileInput{display:none;}
+.upload-hint{font-size:11.5px;color:var(--muted);}
+.data-source-tag{margin-left:auto;font-size:11px;font-family:"IBM Plex Mono",monospace;color:var(--muted);background:var(--bg);border:1px solid var(--border);padding:4px 10px;border-radius:4px;}
+main{padding:24px 32px;max-width:1320px;margin:0 auto;}
+.stats{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.stat{background:white;border:1px solid var(--border);border-radius:8px;padding:14px 18px;flex:1;min-width:110px;border-top:3px solid var(--border);}
+.stat.total{border-top-color:var(--text);}
+.stat.match{border-top-color:var(--accent);}
+.stat.mismatch{border-top-color:var(--warn);}
+.stat.nostore{border-top-color:var(--muted);}
+.stat.fuzzy{border-top-color:var(--yellow);}
+.stat.pending{border-top-color:var(--orange);}
+.stat .n{font-size:28px;font-weight:700;font-family:"IBM Plex Mono",monospace;line-height:1;}
+.stat.match .n{color:var(--accent);}
+.stat.mismatch .n{color:var(--warn);}
+.stat.nostore .n{color:var(--muted);}
+.stat.fuzzy .n{color:var(--yellow);}
+.stat.pending .n{color:var(--orange);}
+.stat .lbl{font-size:11px;color:var(--muted);margin-top:5px;}
+.controls{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border:none;border-radius:6px;font-family:"Noto Sans TC",sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.btn-run{background:var(--accent);color:white;}
+.btn-run:hover{background:#005538;}
+.btn-run:disabled{background:#aaa;cursor:not-allowed;}
+.btn-stop{background:var(--warn);color:white;}
+.btn-stop:hover{background:#a93226;}
+.btn-reset{background:white;color:var(--text);border:1px solid var(--border);}
+.btn-reset:hover{background:var(--bg);}
+.btn-export{background:#1a3a5c;color:white;}
+.btn-export:hover{background:#152d47;}
+.btn-export:disabled{background:#aaa;cursor:not-allowed;}
+.filters{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;}
+.f-btn{padding:6px 13px;border:1px solid var(--border);border-radius:20px;background:white;font-size:12px;cursor:pointer;font-family:"Noto Sans TC",sans-serif;transition:all .15s;white-space:nowrap;}
+.f-btn.active{background:var(--text);color:white;border-color:var(--text);}
+.f-btn.fuzzy-btn.active{background:var(--yellow);border-color:var(--yellow);}
+.search-bar{width:100%;margin-bottom:14px;}
+.search-bar input{width:100%;padding:8px 14px;border:1px solid var(--border);border-radius:6px;font-family:"Noto Sans TC",sans-serif;font-size:13px;outline:none;background:white;}
+.search-bar input:focus{border-color:var(--accent);}
+.progress-wrap{display:none;background:white;border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin-bottom:16px;}
+.progress-wrap.show{display:block;}
+.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.progress-txt{font-size:12px;color:var(--muted);font-family:"IBM Plex Mono",monospace;}
+.progress-pct{font-size:13px;font-weight:700;font-family:"IBM Plex Mono",monospace;color:var(--accent);}
+.bar-bg{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .3s;width:0%;}
+.progress-sub{font-size:11px;color:var(--muted);margin-top:6px;}
+.table-wrap{background:white;border:1px solid var(--border);border-radius:10px;overflow:hidden;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead{background:var(--text);color:white;position:sticky;top:61px;}
+thead th{padding:11px 14px;text-align:left;font-size:11px;font-weight:500;letter-spacing:.04em;white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#fafbfc;}
+tbody tr.hidden{display:none;}
+td{padding:10px 14px;vertical-align:middle;}
+.app-name{font-weight:600;font-size:13px;}
+.app-org{font-size:11px;color:var(--muted);margin-top:2px;}
+.ver-tag{font-family:"IBM Plex Mono",monospace;font-size:11.5px;padding:2px 8px;border-radius:4px;display:inline-block;}
+.ver-mas{background:var(--neutral-light);color:var(--text);}
+.ver-norm{font-size:10px;color:var(--muted);margin-top:2px;font-family:"IBM Plex Mono",monospace;}
+.ver-store.loading{background:#f0f0f0;color:#bbb;animation:pulse 1.2s infinite;}
+.ver-store.match{background:var(--accent-light);color:var(--accent);}
+.ver-store.mismatch{background:var(--warn-light);color:var(--warn);}
+.ver-store.fuzzy{background:var(--yellow-light);color:var(--yellow);}
+.ver-store.nostore{background:var(--neutral-light);color:var(--muted);}
+.ver-store.error{background:var(--orange-light);color:var(--orange);}
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap;}
+.status-badge.match{background:var(--accent-light);color:var(--accent);}
+.status-badge.mismatch{background:var(--warn-light);color:var(--warn);}
+.status-badge.fuzzy{background:var(--yellow-light);color:var(--yellow);}
+.status-badge.nostore{background:var(--neutral-light);color:var(--muted);}
+.status-badge.checking{background:#f5f5f5;color:#aaa;animation:pulse 1.2s infinite;}
+.status-badge.error{background:var(--orange-light);color:var(--orange);}
+.store-link{color:var(--blue);font-size:11px;text-decoration:none;}
+.store-link:hover{text-decoration:underline;}
+.norm-note{font-size:10px;color:var(--yellow);margin-top:2px;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.empty{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty .ico{font-size:36px;margin-bottom:12px;}
+.footnote{margin-top:16px;font-size:11px;color:var(--muted);line-height:1.8;}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;font-size:11.5px;align-items:center;}
+.legend-item{display:flex;align-items:center;gap:5px;}
+.legend-dot{width:10px;height:10px;border-radius:50%;}
 </style>
-
 </head>
 <body>
-
 <header>
   <div>
     <div class="header-title">MAS 資安標章｜iOS App 版次比對工具</div>
     <div class="header-sub">Mobile Application Security Alliance — Version Consistency Checker</div>
   </div>
-  <div class="header-right">
+  <div style="display:flex;gap:8px;align-items:center;">
     <span class="badge ios">iOS ONLY</span>
-    <span class="badge">MAS 名錄</span>
+    <span class="badge ver">v2.0 智慧比對</span>
   </div>
 </header>
 
 <div class="upload-section">
-  <label class="upload-label" id="uploadLabel" for="fileInput">
-    📂 上傳 MAS Excel 檔案（.xlsx）
-  </label>
+  <label class="upload-label" id="uploadLabel" for="fileInput">📂 上傳 MAS Excel 檔案（.xlsx）</label>
   <input type="file" id="fileInput" accept=".xlsx,.xls">
   <span class="upload-hint">上傳同仁爬蟲產出的 Excel，自動解析 iOS 資料</span>
   <span class="data-source-tag" id="dataSourceTag">資料來源：內建預設資料（593 筆 iOS）</span>
@@ -299,6 +134,7 @@ white-space: nowrap;
     <div class="stat total"><div class="n" id="sTotal">593</div><div class="lbl">iOS App 總筆數</div></div>
     <div class="stat" style="border-top-color:#0071e3"><div class="n" id="sQueryable" style="color:#0071e3">419</div><div class="lbl">可查詢（有 Apple ID）</div></div>
     <div class="stat match"><div class="n" id="sMatch">—</div><div class="lbl">✓ 版次一致</div></div>
+    <div class="stat fuzzy"><div class="n" id="sFuzzy">—</div><div class="lbl">⚡ 格式不同但相符</div></div>
     <div class="stat mismatch"><div class="n" id="sMismatch">—</div><div class="lbl">⚠ 版次不符</div></div>
     <div class="stat nostore"><div class="n" id="sNoStore">—</div><div class="lbl">— 無商店連結</div></div>
     <div class="stat pending"><div class="n" id="sPending">—</div><div class="lbl">⏳ 待查詢</div></div>
@@ -312,10 +148,19 @@ white-space: nowrap;
     <div class="filters">
       <button class="f-btn active" onclick="setFilter('all',this)">全部</button>
       <button class="f-btn" onclick="setFilter('mismatch',this)">⚠ 不符</button>
+      <button class="f-btn fuzzy-btn" onclick="setFilter('fuzzy',this)">⚡ 格式不同但相符</button>
       <button class="f-btn" onclick="setFilter('match',this)">✓ 一致</button>
       <button class="f-btn" onclick="setFilter('nostore',this)">— 無連結</button>
-      <button class="f-btn" onclick="setFilter('error',this)">⚡ 查詢失敗</button>
+      <button class="f-btn" onclick="setFilter('error',this)">? 查詢失敗</button>
     </div>
+  </div>
+
+  <div class="legend">
+    <span style="color:var(--muted);font-size:11px;">比對結果說明：</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span>版次完全一致</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--yellow)"></span>格式不同但版次相符（如 v94(2.0.18.3) = 2.0.18.3）</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--warn)"></span>版次真的不符，建議追蹤</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--muted)"></span>無公開商店連結</span>
   </div>
 
   <div class="search-bar">
@@ -328,7 +173,7 @@ white-space: nowrap;
       <span class="progress-pct" id="progressPct">0%</span>
     </div>
     <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
-    <div class="progress-sub" id="progressSub">iTunes Lookup API 查詢中，每筆間隔 300ms 避免被擋</div>
+    <div class="progress-sub" id="progressSub">iTunes Lookup API 查詢中，每筆間隔 300ms</div>
   </div>
 
   <div class="table-wrap">
@@ -337,7 +182,7 @@ white-space: nowrap;
         <tr>
           <th style="width:36px">#</th>
           <th>App 名稱 / 送檢單位</th>
-          <th>MAS 登錄版次</th>
+          <th>MAS 登錄版次<br><span style="font-weight:400;opacity:.6">（正規化後）</span></th>
           <th>App Store 現版次</th>
           <th>比對結果</th>
           <th>App Store 連結</th>
@@ -352,35 +197,61 @@ white-space: nowrap;
   </div>
 
   <div class="footnote">
-    <strong>資料來源：</strong>行動應用資安聯盟 <a href="https://www.mas.org.tw/app/passed" target="_blank">App 檢測通過名錄</a>（由同仁爬蟲產出之 Excel 匯入）．
-    App Store 現版次透過 Apple 官方 iTunes Lookup API 即時查詢（country=tw）．
-    版次比對採正規化字串比對（忽略前綴 v）．
-    <strong>注意：</strong>全部 419 筆查詢約需 3~5 分鐘，可隨時按「停止」暫停，按「匯出不符清單」下載目前已比對結果。
+    <strong>v2.0 版次正規化規則：</strong>
+    ① 去除前綴「v」② 括號內含小數點者視為版次（如 v94<strong>(2.0.18.3)</strong> → 取 2.0.18.3）
+    ③ 括號內為純數字者視為 build 碼（如 v1.8.1<strong>(3)</strong> → 忽略括號取 1.8.1）
+    ④ beta/rc 格式取主版號（如 v1.0.0-beta.1 → 取 1.0.0）．
+    「⚡ 格式不同但相符」表示正規化後一致，建議人工確認後視為通過。<br>
+    <strong>資料來源：</strong>行動應用資安聯盟 <a href="https://www.mas.org.tw/app/passed" target="_blank">App 檢測通過名錄</a>（同仁爬蟲產出 Excel）．
+    App Store 現版次透過 Apple 官方 iTunes Lookup API 即時查詢（country=tw）。
   </div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
-// ── 資料 ──────────────────────────────────────────
 const DEFAULT_DATA = [{"appName": "奇小葳", "org": "奇唯科技股份有限公司", "masVersion": "v2.0.14", "storeUrl": "https://apps.apple.com/us/app/%E5%A5%87%E5%B0%8F%E8%91%B3/id1501496300", "appleId": "1501496300"}, {"appName": "投保通2.0", "org": "南山人壽保險股份有限公司", "masVersion": "v0.7.23", "storeUrl": "", "appleId": ""}, {"appName": "林務e指通", "org": "豐醇科技有限公司", "masVersion": "v542", "storeUrl": "", "appleId": ""}, {"appName": "HCare 3T", "org": "高登智慧科技股份有限公司", "masVersion": "v3.0.47", "storeUrl": "https://apps.apple.com/tw/app/hcare-3t/id6443729005", "appleId": "6443729005"}, {"appName": "竹縣e999", "org": "新竹縣政府", "masVersion": "v1.8", "storeUrl": "https://apps.apple.com/tw/app/%E7%AB%B9%E7%B8%A3e999/id1545172473", "appleId": "1545172473"}, {"appName": "成e好停", "org": "國立成功大學醫學院附設醫院", "masVersion": "v1.0.28", "storeUrl": "https://apps.apple.com/tw/app/成e好停/id6479239829", "appleId": "6479239829"}, {"appName": "TCBKH Mobile", "org": "昕力資訊股份有限公司", "masVersion": "v0.4.41", "storeUrl": "", "appleId": ""}, {"appName": "OK Prepaid", "org": "台灣大哥大股份有限公司", "masVersion": "v2.0.10", "storeUrl": "https://apps.apple.com/tw/app/ok-prepaid/id1478214500", "appleId": "1478214500"}, {"appName": "LINE Bank 企業服務", "org": "台灣連線商業銀行", "masVersion": "v1.0.1", "storeUrl": "", "appleId": ""}, {"appName": "大展證券-e指贏(Ios)", "org": "大展證券股份有限公司", "masVersion": "v94(2.0.18.3)", "storeUrl": "https://apps.apple.com/tw/app/%E5%A4%A7%E5%B1%95%E8%AD%89%E5%88%B8-e%E6%8C%87%E8%B4%8F/id439813674", "appleId": "439813674"}, {"appName": "大展證券「e指贏」for iPad", "org": "大展證券股份有限公司", "masVersion": "v94(2.0.18.3)", "storeUrl": "https://apps.apple.com/tw/app/%E5%A4%A7%E5%B1%95%E8%AD%89%E5%88%B8-e%E6%8C%87%E8%B4%8F/id439813674", "appleId": "439813674"}, {"appName": "CUBC mBanking", "org": "Cathay United Bank (Cambodia) PLC", "masVersion": "v8.8.8", "storeUrl": "https://apps.apple.com/tw/app/cubc-mbanking/id489736801", "appleId": "489736801"}, {"appName": "聯邦樂活APP", "org": "聯邦商業銀行股份有限公司", "masVersion": "v5.3.5", "storeUrl": "https://apps.apple.com/tw/app/id485629970", "appleId": "485629970"}, {"appName": "群益贏家Pro", "org": "群益金鼎證券股份有限公司", "masVersion": "v5.0.3", "storeUrl": "https://apps.apple.com/us/app/id6740768117", "appleId": "6740768117"}, {"appName": "IOT GO", "org": "關務署", "masVersion": "v3.24.1", "storeUrl": "https://apps.apple.com/tw/app/iot-go/id15881799989", "appleId": "15881799989"}, {"appName": "光和e路發", "org": "光和證券股份有限公司", "masVersion": "v7049.27.0", "storeUrl": "https://apps.apple.com/tw/app/id996799263", "appleId": "996799263"}, {"appName": "臺灣退稅 Taiwan Tax Refund", "org": "關貿網路股份有限公司", "masVersion": "v1.0.6", "storeUrl": "https://apps.apple.com/tw/app/%E8%87%BA%E7%81%A3%E9%80%80%E7%A8%85/id1517005845", "appleId": "1517005845"}, {"appName": "橘子支付", "org": "橘子支行動支付股份有限公司", "masVersion": "v1.7.8.2", "storeUrl": "https://apps.apple.com/tw/app/橘子支付/id1071518430", "appleId": "1071518430"}, {"appName": "台灣自來水", "org": "台灣自來水股份有限公司", "masVersion": "v1.7.6", "storeUrl": "https://apps.apple.com/tw/app/id1546429022", "appleId": "1546429022"}, {"appName": "Concio", "org": "翱騰國際科技股份有限公司", "masVersion": "v7.2.51", "storeUrl": "https://apps.apple.com/tw/app/concio/id1573896958", "appleId": "1573896958"}, {"appName": "Medkey", "org": "來毅數位科技股份有限公司", "masVersion": "v3.0.3", "storeUrl": "", "appleId": ""}, {"appName": "伊鍵通", "org": "瞬通科技股份有限公司", "masVersion": "v1.6.1(3)", "storeUrl": "", "appleId": ""}, {"appName": "美好金融", "org": "美好證券股份有限公司", "masVersion": "v5.0.0", "storeUrl": "https://apps.apple.com/us/app/美好金融/id1503136634", "appleId": "1503136634"}, {"appName": "a+HCM", "org": "育碁數位科技股份有限公司", "masVersion": "v2.0.2", "storeUrl": "https://apps.apple.com/tw/app/a-hcm/id1136588245", "appleId": "1136588245"}, {"appName": "玉山證券e櫃台", "org": "玉山綜合證券股份有限公司", "masVersion": "v1.2.5", "storeUrl": "https://apps.apple.com/us/app/id6447715787", "appleId": "6447715787"}, {"appName": "Amex Taiwan", "org": "台灣美國運通國際股份有限公司", "masVersion": "v7.25.0", "storeUrl": "https://apps.apple.com/tw/app/amex-taiwan/id1170714946", "appleId": "1170714946"}, {"appName": "愛嘉義", "org": "威進國際資訊股份有限公司", "masVersion": "v6.01", "storeUrl": "https://apps.apple.com/tw/app/%E6%84%9B%E5%98%89%E7%BE%A9/id1223249488", "appleId": "1223249488"}, {"appName": "i史博", "org": "鴻圖股份有限公司", "masVersion": "v2.1.2", "storeUrl": "https://apps.apple.com/tw/app/i-%E5%8F%B2%E5%8D%9A/id6477424988", "appleId": "6477424988"}, {"appName": "橘子支付店家幫手", "org": "橘子支行動支付股份有限公司", "masVersion": "v1.0.17.39", "storeUrl": "https://apps.apple.com/tw/app/橘子支付店家幫手/id6590609027", "appleId": "6590609027"}, {"appName": "台灣大哥大", "org": "台灣大哥大股份有限公司", "masVersion": "v9.14.9", "storeUrl": "https://apps.apple.com/tw/app/台灣大哥大/id483294857", "appleId": "483294857"}, {"appName": "Zoom Workplace", "org": "Zoom Communications Inc.", "masVersion": "v6.7.5.32161", "storeUrl": "", "appleId": ""}, {"appName": "農業數位整合服務", "org": "凌誠科技股份有限公司", "masVersion": "v1.3.3", "storeUrl": "https://apps.apple.com/tw/app/%E8%BE%B2%E6%A5%AD%E6%95%B8%E4%BD%8D%E6%95%B4%E5%90%88%E6%9C%8D%E5%8B%99/id6751789431", "appleId": "6751789431"}, {"appName": "環球購物中心", "org": "環球購物中心股份有限公司", "masVersion": "v4.40.0", "storeUrl": "", "appleId": ""}, {"appName": "EZ Way 易利委", "org": "關貿網路股份有限公司", "masVersion": "v3.1.52", "storeUrl": "https://apps.apple.com/tw/app/ez-way-%E6%98%93%E5%88%A9%E5%A7%94/id1127781971", "appleId": "1127781971"}, {"appName": "全國特急電", "org": "凌網全球科技股份有限公司", "masVersion": "v2.1.2", "storeUrl": "", "appleId": ""}, {"appName": "人才培育 eHRD-U", "org": "旭聯科技股份有限公司", "masVersion": "v10.15.02", "storeUrl": "https://apps.apple.com/tw/app/%E4%BA%BA%E6%89%8D%E5%9F%B9%E8%82%B2-ehrd-u/id6450022683", "appleId": "6450022683"}, {"appName": "國軍屏東分院", "org": "國軍高雄總醫院屏東分院", "masVersion": "v1.3", "storeUrl": "https://apps.apple.com/tw/app/%E5%9C%8B%E8%BB%8D%E5%B1%8F%E6%9D%B1%E5%88%86%E9%99%A2/id6502148660", "appleId": "6502148660"}, {"appName": "桃園市智慧健康管家", "org": "桃園市政府衛生局", "masVersion": "v1.0.12", "storeUrl": "https://apps.apple.com/tw/app/%E6%A1%83%E5%9C%92%E5%B8%82%E6%99%BA%E6%85%A7%E5%81%A5%E5%BA%B7%E7%AE%A1%E5%AE%B6/id6744346715", "appleId": "6744346715"}, {"appName": "臺灣銀行 臺銀行動+", "org": "臺灣銀行股份有限公司", "masVersion": "v1.2.9", "storeUrl": "https://apps.apple.com/tw/app/id1629581135", "appleId": "1629581135"}, {"appName": "Chatlock", "org": "日商恰特洛客國際股份有限公司台灣分公司", "masVersion": "v1.0.5", "storeUrl": "https://apps.apple.com/tw/app/chatlock/id6738942138", "appleId": "6738942138"}, {"appName": "GoPadala", "org": "數位至匯股份有限公司", "masVersion": "v1.6", "storeUrl": "", "appleId": ""}, {"appName": "IndoGo", "org": "數位至匯股份有限公司", "masVersion": "v2.2", "storeUrl": "", "appleId": ""}, {"appName": "玉山E-Trader", "org": "玉山綜合證券股份有限公司", "masVersion": "v1.7.0", "storeUrl": "https://apps.apple.com/us/app/id1523430307", "appleId": "1523430307"}, {"appName": "國軍透析照護", "org": "雄互聯科技股份有限公司", "masVersion": "v13.0", "storeUrl": "https://apps.apple.com/us/app/id1346989432", "appleId": "1346989432"}, {"appName": "永豐金大戶豐", "org": "永豐金證券", "masVersion": "v1.0.47", "storeUrl": "https://apps.apple.com/tw/app/id1672219618", "appleId": "1672219618"}, {"appName": "永豐金大戶投", "org": "永豐金證券", "masVersion": "v1.6.1", "storeUrl": "https://apps.apple.com/tw/app/id1551600164", "appleId": "1551600164"}, {"appName": "御曲專業端", "org": "九日生行動健康科技股份有限公司", "masVersion": "v1.0.16", "storeUrl": "https://apps.apple.com/tw/app/%E5%BE%A1%E6%9B%B2%E5%B0%88%E6%A5%AD%E7%AB%AF/id6472883232", "appleId": "6472883232"}, {"appName": "飛騰雲端行動APP", "org": "飛騰雲端系統服份有限公司", "masVersion": "v1.7.227.14", "storeUrl": "https://apps.apple.com/tw/app/id1065450472", "appleId": "1065450472"}, {"appName": "泰安理賠勘損", "org": "泰安產物保險股份有限公司", "masVersion": "v1.0.92", "storeUrl": "", "appleId": ""}, {"appName": "故宮精品網路商城", "org": "國立故宮博物院故宮文物藝術發展基金", "masVersion": "v2.1.1", "storeUrl": "", "appleId": ""}, {"appName": "CUB Vietnam", "org": "國泰世華商業銀行股份有限公司", "masVersion": "v1.5.4", "storeUrl": "https://apps.apple.com/vn/app/cub-vietnam/id6450951295", "appleId": "6450951295"}, {"appName": "口袋美股  App", "org": "口袋證券股份有限公司", "masVersion": "v2.9.22", "storeUrl": "https://apps.apple.com/tw/app/id1609190472", "appleId": "1609190472"}, {"appName": "口袋台股  App", "org": "口袋證券股份有限公司", "masVersion": "v1.13.11", "storeUrl": "https://apps.apple.com/tw/app/id1606477393", "appleId": "1606477393"}, {"appName": "NewTaiPAY 新北行動支付", "org": "新北市資訊中心", "masVersion": "v1.5.6", "storeUrl": "", "appleId": ""}, {"appName": "手語視訊轉譯", "org": "衛生福利部社會及家庭署", "masVersion": "v1.3.3", "storeUrl": "https://apps.apple.com/tw/app/%E6%89%8B%E8%AA%9E%E8%A6%96%E8%A8%8A%E8%BD%89%E8%AD%AF/id6472778865", "appleId": "6472778865"}, {"appName": "GoVn", "org": "數位至匯股份有限公司", "masVersion": "v1.8", "storeUrl": "", "appleId": ""}, {"appName": "Cathay United Bank Mobile OTP", "org": "國泰世華商業銀行股份有限公司", "masVersion": "v3.3.7", "storeUrl": "https://apps.apple.com/tw/app/corporate-mobile-otp/id1443449271#productRatings", "appleId": "1443449271"}, {"appName": "王品瘋美食", "org": "王品餐飲股份有限公司", "masVersion": "v2.3.5", "storeUrl": "https://apps.apple.com/tw/app/王品瘋美食/id1492438163", "appleId": "1492438163"}, {"appName": "華南e指贏", "org": "華南期貨股份有限公司", "masVersion": "v3.22.1", "storeUrl": "https://apps.apple.com/tw/app/%E8%8F%AF%E5%8D%97e%E6%8C%87%E8%B4%8F/id6511213622", "appleId": "6511213622"}, {"appName": "Y-Connect TWN", "org": "德蒙資訊管理顧問股份有限公司", "masVersion": "v2.0.3", "storeUrl": "https://apps.apple.com/tw/app/y-connect-twn/id1513851581", "appleId": "1513851581"}, {"appName": "樂天國際銀行", "org": "樂天國際商業銀行股份有限公司", "masVersion": "v7.0.0", "storeUrl": "https://apps.apple.com/tw/app/樂天國際銀行/id1519921465", "appleId": "1519921465"}, {"appName": "台新期貨戰神", "org": "台新期貨股份有限公司", "masVersion": "v3.20.1", "storeUrl": "", "appleId": ""}, {"appName": "康和證券「康和掌先機」(iOS)", "org": "三竹資訊股份有限公司", "masVersion": "2.0.23.13", "storeUrl": "", "appleId": ""}, {"appName": "康和證券「康和掌先機」(iPad)", "org": "三竹資訊股份有限公司", "masVersion": "2.0.23.13", "storeUrl": "", "appleId": ""}, {"appName": "高銀行動e點通", "org": "高雄銀行股份有限公司", "masVersion": "v8.0.15", "storeUrl": "https://apps.apple.com/tw/app/高銀行動e點通/id862317389", "appleId": "862317389"}, {"appName": "行動順利通", "org": "陽信證券股份有限公司", "masVersion": "v3.0.8.0", "storeUrl": "https://apps.apple.com/tw/app/id646281715", "appleId": "646281715"}, {"appName": "行動順利通", "org": "陽信證券股份有限公司", "masVersion": "v3.0.8.0", "storeUrl": "https://apps.apple.com/tw/app/id646286119", "appleId": "646286119"}, {"appName": "台新Woojii (ios)", "org": "台新綜合證券股份有限公司", "masVersion": "v1.9.0", "storeUrl": "https://apps.apple.com/tw/app/%E5%8F%B0%E6%96%B0woojii/id6445851114", "appleId": "6445851114"}, {"appName": "GenOnCall Remote", "org": "固也泰電子工業有限公司", "masVersion": "v1.4.30", "storeUrl": "https://apps.apple.com/tw/app/genoncall/id1057818834", "appleId": "1057818834"}, {"appName": "新北校園通", "org": "全誼資訊股份有限公司", "masVersion": "v2.18.301", "storeUrl": "https://apps.apple.com/tw/app/id1065747651", "appleId": "1065747651"}, {"appName": "L’AiR TAG-AI Space Guide", "org": "王一互動科技有限公司", "masVersion": "v1.0.4", "storeUrl": "", "appleId": ""}, {"appName": "豐全球-國內外期權閃電下單", "org": "永豐期貨股份有限公司", "masVersion": "v1.12.6", "storeUrl": "https://apps.apple.com/tw/app/id1640215210", "appleId": "1640215210"}, {"appName": "Panasonic IoT TW", "org": "台灣松下電器股份有限公司", "masVersion": "1.1.9", "storeUrl": "https://apps.apple.com/tw/app/panasonic-iot-tw/id904484053", "appleId": "904484053"}, {"appName": "icashPay.biz 商店管理", "org": "愛金卡股份有限公司", "masVersion": "v1.2512.1", "storeUrl": "https://apps.apple.com/kh/app/id1562079461", "appleId": "1562079461"}, {"appName": "UBS Access – 安全登入", "org": "瑞士商瑞士銀行股份有限公司", "masVersion": "v7.12.0.3767", "storeUrl": "https://apps.apple.com/us/app/ubs-access-secure-login/id1121666286", "appleId": "1121666286"}, {"appName": "M+ Messenger", "org": "台灣大哥大股份有限公司", "masVersion": "v9.4.0", "storeUrl": "", "appleId": ""}, {"appName": "台大癌醫分院", "org": "國立臺灣大學醫學院附設醫院癌醫中心分院", "masVersion": "v1.1.107", "storeUrl": "https://apps.apple.com/au/app/台大癌醫分院/id1577778483", "appleId": "1577778483"}, {"appName": "健康行動go", "org": "優品生醫股份有限公司", "masVersion": "v144.1.0", "storeUrl": "", "appleId": ""}, {"appName": "國票超好贏", "org": "國票期貨股份有限公司", "masVersion": "v3.22.2", "storeUrl": "https://play.google.com/store/apps/details?id=com.ibff.x4&hl=zh_TW", "appleId": ""}, {"appName": "隨身營業員Pro", "org": "凱基證券股份有限公司", "masVersion": "v2.1.17.3", "storeUrl": "https://apps.apple.com/tw/app/凱基隨身營業員pro/id385894967", "appleId": "385894967"}, {"appName": "隨身營業員", "org": "凱基證券股份有限公司", "masVersion": "v2.1.17.3", "storeUrl": "https://apps.apple.com/tw/app/凱基隨身營業員/id339986885", "appleId": "339986885"}, {"appName": "國泰人壽", "org": "國泰人壽保險股份有限公司", "masVersion": "v6.5.0", "storeUrl": "https://apps.apple.com/tw/app/%E5%9C%8B%E6%B3%B0%E4%BA%BA%E5%A3%BD/id432046643", "appleId": "432046643"}, {"appName": "數位照護Note", "org": "智齡科技股份有限公司", "masVersion": "v0.1.86", "storeUrl": "", "appleId": ""}, {"appName": "台中銀證券(E 觸即發)Pad版", "org": "台中銀證券股份有限公司", "masVersion": "v2.0.22.9", "storeUrl": "https://apps.apple.com/tw/app/%E5%8F%B0%E4%B8%AD%E9%8A%80%E8%AD%89%E5%88%B8-e%E8%A7%B8%E5%8D%B3%E7%99%BC-pad-%E7%89%88/id1072053218", "appleId": "1072053218"}, {"appName": "台中銀證券(E 觸即發)", "org": "台中銀證券股份有限公司", "masVersion": "v2.0.22.9", "storeUrl": "https://apps.apple.com/tw/app/%E5%8F%B0%E4%B8%AD%E9%8A%80%E8%AD%89%E5%88%B8-e%E8%A7%B8%E5%8D%B3%E7%99%BC/id494487581", "appleId": "494487581"}, {"appName": "國票證券－國票超業(iOS)", "org": "三竹資訊股份有限公司", "masVersion": "v2.2.19.0", "storeUrl": "https://apps.apple.com/tw/app/國票證券-國票超業/id976117049", "appleId": "976117049"}, {"appName": "統一證券「統一e指發」", "org": "三竹資訊股份有限公司", "masVersion": "v2.1.36.1", "storeUrl": "", "appleId": ""}, {"appName": "京城股精靈", "org": "京城證券股份有限公司", "masVersion": "v2.0.16.3", "storeUrl": "", "appleId": ""}, {"appName": "京城股精靈", "org": "京城證券股份有限公司", "masVersion": "v2.0.16.3", "storeUrl": "", "appleId": ""}, {"appName": "德信證券「行動快手」", "org": "德信綜合證券", "masVersion": "v3.0.2.7", "storeUrl": "", "appleId": ""}, {"appName": "全支付 (iOS)", "org": "全支付電子支付股份有限公司", "masVersion": "v2.3.1", "storeUrl": "", "appleId": ""}, {"appName": "ezPay 簡單收", "org": "簡單行動支付股份有限公司", "masVersion": "v1.1.7", "storeUrl": "", "appleId": ""}, {"appName": "校園食材登錄平臺2.0供餐作業", "org": "國立成功大學人工智能數位轉型研究中心", "masVersion": "v3.2.7", "storeUrl": "https://apps.apple.com/tw/app/校園食材登錄平臺2-0供餐作業/id1582591905", "appleId": "1582591905"}, {"appName": "格上 goSmart", "org": "格上汽車租賃股份有限公司", "masVersion": "v3.98.0", "storeUrl": "https://apps.apple.com/tw/app/%E6%A0%BC%E4%B8%8Agosmart/id1522643905", "appleId": "1522643905"}, {"appName": "Line Bank Taiwan", "org": "台灣連線商業銀行", "masVersion": "v1.54.0", "storeUrl": "https://apps.apple.com/tw/app/line-bank-taiwan/id1527512597", "appleId": "1527512597"}, {"appName": "885APP：協助您經營7-ELEVEN的好幫手", "org": "統一資訊股份有限公司", "masVersion": "v1.0.4", "storeUrl": "https://apps.apple.com/us/app/885app-協助您經營7-eleven的好幫手/id6443537871", "appleId": "6443537871"}, {"appName": "UBS Wealth", "org": "瑞士商瑞士銀行股份有限公司", "masVersion": "v1.1.1462", "storeUrl": "https://apps.apple.com/tw/app/ubs-wealth-management/id952739938", "appleId": "952739938"}, {"appName": "H2U pano", "org": "永悅健康股份有限公司", "masVersion": "v1.34.1", "storeUrl": "", "appleId": ""}, {"appName": "瓦斯通", "org": "智安科創股份有限公司", "masVersion": "v4.0.20", "storeUrl": "https://apps.apple.com/tw/app/瓦斯通/id1241162274", "appleId": "1241162274"}, {"appName": "AgentAPP", "org": "南山人壽保險股份有限公司", "masVersion": "v2.1.44Q", "storeUrl": "", "appleId": ""}, {"appName": "遠通電收ETC", "org": "遠通電收股份有限公司", "masVersion": "v5.5.4", "storeUrl": "https://apps.apple.com/tw/app/%E9%81%A0%E9%80%9A%E9%9B%BB%E6%94%B6etc/id525390505", "appleId": "525390505"}, {"appName": "PChome24h 購物", "org": "網路家庭國際資訊股份有限公司", "masVersion": "v4.15.1", "storeUrl": "https://apps.apple.com/tw/app/pchome24h%E8%B3%BC%E7%89%A9-l-%E6%AF%8F%E5%A4%A9%E4%B8%80%E8%B5%B7%E8%AE%8A%E6%9B%B4%E5%A5%BD/id452668231", "appleId": "452668231"}, {"appName": "AgentAPP", "org": "南山人壽保險股份有限公司", "masVersion": "v2.3.76Q", "storeUrl": "", "appleId": ""}, {"appName": "南山Fast-ID", "org": "南山人壽保險股份有限公司", "masVersion": "v1.27.0", "storeUrl": "https://apps.apple.com/tw/app/南山fast-id/id6474823822", "appleId": "6474823822"}, {"appName": "南山人壽", "org": "南山人壽保險股份有限公司", "masVersion": "v4.0.194Q", "storeUrl": "https://apps.apple.com/tw/app/南山人壽/id496777635", "appleId": "496777635"}, {"appName": "台中通 (iOS)", "org": "康和資訊系統股份有限公司", "masVersion": "v2.77", "storeUrl": "", "appleId": ""}, {"appName": "智抗糖", "org": "英屬開曼群島商慧康生活科技股份有限公司台灣分公司", "masVersion": "v2.94.0", "storeUrl": "https://apps.apple.com/tw/app/智抗糖/id806136243", "appleId": "806136243"}, {"appName": "Philips Home Access", "org": "立傑數位有限公司", "masVersion": "v4.0.9", "storeUrl": "https://apps.apple.com/tw/app/philips-home-access/id1671595666", "appleId": "1671595666"}, {"appName": "台中銀行行動銀行", "org": "台中商業銀行股份有限公司", "masVersion": "v4.9.0", "storeUrl": "", "appleId": ""}, {"appName": "Global MyB2B", "org": "國泰世華商業銀行股份有限公司", "masVersion": "v3.0.001", "storeUrl": "https://apps.apple.com/tw/app/global-myb2b/id1470017214", "appleId": "1470017214"}, {"appName": "新北育兒APP", "org": "醫創科技股份有限公司", "masVersion": "v2.16", "storeUrl": "https://apps.apple.com/tw/app/%E6%96%B0%E5%8C%97%E8%82%B2%E5%85%92app/id1609833167", "appleId": "1609833167"}, {"appName": "臺北市行動防災", "org": "沙盒科技股份有限公司", "masVersion": "v6.0.0", "storeUrl": "https://apps.apple.com/tw/app/id547553713", "appleId": "547553713"}, {"appName": "投資先生", "org": "元大證券股份有限公司", "masVersion": "v4.12.0", "storeUrl": "https://apps.apple.com/tw/app/%E6%8A%95%E8%B3%87%E5%85%88%E7%94%9F/id1382114621", "appleId": "1382114621"}, {"appName": "台灣彩券", "org": "台灣彩券股份有限公司", "masVersion": "v3.0.21", "storeUrl": "https://apps.apple.com/tw/app/台灣彩券/id1308143944", "appleId": "1308143944"}, {"appName": "金斗雲-智慧校園", "org": "全誼資訊股份有限公司", "masVersion": "v1.01.121", "storeUrl": "https://apps.apple.com/tw/app/id1632403829", "appleId": "1632403829"}, {"appName": "HSBC Taiwan", "org": "滙豐(台灣)商業銀行股份有限公司", "masVersion": "v3.58.0", "storeUrl": "https://apps.apple.com/us/app/hsbc-taiwan/id1472175458", "appleId": "1472175458"}, {"appName": "滙豐(台灣)信用卡", "org": "滙豐(台灣)商業銀行股份有限公司", "masVersion": "v3.0.1", "storeUrl": "https://apps.apple.com/tw/app/滙豐-台灣-信用卡/id6446155409", "appleId": "6446155409"}, {"appName": "HSBCnet Mobile", "org": "滙豐(台灣)商業銀行股份有限公司", "masVersion": "v2.83.1.0", "storeUrl": "https://apps.apple.com/tw/app/hsbcnet-mobile/id887385854", "appleId": "887385854"}, {"appName": "台新銀行 「行動銀行」", "org": "台新國際商業銀行", "masVersion": "v8.30.0", "storeUrl": "https://apps.apple.com/tw/app/id388917170", "appleId": "388917170"}, {"appName": "富邦悍將", "org": "富邦育樂股份有限公司", "masVersion": "v2.0.8", "storeUrl": "https://apps.apple.com/tw/app/富邦悍將/id1528353448", "appleId": "1528353448"}, {"appName": "台中GO", "org": "亞旭電腦股份有限公司", "masVersion": "v6.0.13", "storeUrl": "", "appleId": ""}, {"appName": "竹縣School+智慧校園", "org": "全誼資訊股份有限公司", "masVersion": "v1.01.001", "storeUrl": "", "appleId": ""}, {"appName": "中央銀行", "org": "中央銀行", "masVersion": "v1.4.12", "storeUrl": "https://apps.apple.com/tw/app/id981837349", "appleId": "981837349"}, {"appName": "亞東e指賺", "org": "亞東證券股份有限公司", "masVersion": "v2.0.17.0", "storeUrl": "", "appleId": ""}, {"appName": "國泰寶寶", "org": "國泰健康管理顧問股份有限公司", "masVersion": "v1.4.4", "storeUrl": "https://apps.apple.com/tw/app/國泰寶寶/id1499921894", "appleId": "1499921894"}, {"appName": "富邦人壽", "org": "富邦人壽保險股份有限公司", "masVersion": "v114.1015.01", "storeUrl": "https://apps.apple.com/tw/app/富邦人壽/id703477266", "appleId": "703477266"}, {"appName": "行動投保", "org": "富邦人壽保險股份有限公司", "masVersion": "v114.10.28.1", "storeUrl": "", "appleId": ""}, {"appName": "邦擬考", "org": "富邦人壽保險股份有限公司", "masVersion": "v114.1015.01", "storeUrl": "", "appleId": ""}, {"appName": "行動保全", "org": "富邦人壽保險股份有限公司", "masVersion": "v1.1.4.1028.1", "storeUrl": "", "appleId": ""}, {"appName": "報聘E指通", "org": "富邦人壽保險股份有限公司", "masVersion": "v114.0421.01", "storeUrl": "", "appleId": ""}, {"appName": "Lale企業", "org": "華苓科技股份有限公司", "masVersion": "v2.3", "storeUrl": "https://apps.apple.com/tw/app/lale-%E4%BC%81%E6%A5%AD%E7%89%88/id1603583236", "appleId": "1603583236"}, {"appName": "Air Monitor Pro", "org": "宏碁股份有限公司", "masVersion": "v1.01.2101", "storeUrl": "https://apps.apple.com/tw/app/acer-air-monitor-pro/id1439415683", "appleId": "1439415683"}, {"appName": "元大萬事通", "org": "元大證券股份有限公司", "masVersion": "v3.7.9", "storeUrl": "https://apps.apple.com/tw/app/%E5%85%83%E5%A4%A7%E8%90%AC%E4%BA%8B%E9%80%9A/id971711388", "appleId": "971711388"}, {"appName": "臺銀證券", "org": "臺銀綜合證券股份有限公司", "masVersion": "v3.0.2.2", "storeUrl": "https://apps.apple.com/tw/app/id387097124", "appleId": "387097124"}, {"appName": "全球一路通行動網", "org": "上海商業儲蓄銀行股份有限公司", "masVersion": "v1.01.0028", "storeUrl": "https://apps.apple.com/us/app/id6443826569", "appleId": "6443826569"}, {"appName": "國家文官學院", "org": "國家文官學院", "masVersion": "v1.4.45", "storeUrl": "https://apps.apple.com/tw/app/國家文官學院/id1041878533", "appleId": "1041878533"}, {"appName": "Coupang 酷澎—享受天天超低價", "org": "酷澎股份有限公司", "masVersion": "v8.9.3", "storeUrl": "https://apps.apple.com/tw/app/coupang-酷澎-享受天天超低價/id1567026344", "appleId": "1567026344"}, {"appName": "Richart Life", "org": "台新國際商業銀行", "masVersion": "v5.612", "storeUrl": "", "appleId": ""}, {"appName": "Richart", "org": "台新國際商業銀行", "masVersion": "v3.14.2", "storeUrl": "", "appleId": ""}, {"appName": "iRead 臺北市立圖書館-愛閱讀臺北市立圖書館", "org": "臺北市立圖書館", "masVersion": "v3.1.27", "storeUrl": "https://apps.apple.com/tw/app/iread臺北市立圖書館-愛閱讀臺北市立圖書館/id730787415", "appleId": "730787415"}, {"appName": "兆豐銀行差勤", "org": "兆豐國際商業銀行股份有限公司", "masVersion": "v1.8", "storeUrl": "", "appleId": ""}, {"appName": "富蘭克林 國民e帳戶 (iOS)", "org": "富蘭克林證券投資顧問股份有限公司", "masVersion": "v2.10.23", "storeUrl": "https://apps.apple.com/tw/app/%E5%AF%8C%E8%98%AD%E5%85%8B%E6%9E%97-%E5%9C%8B%E6%B0%91e%E5%B8%B3%E6%88%B6/id1508279002", "appleId": "1508279002"}, {"appName": "航空氣象資訊", "org": "交通部民航局飛航服務總臺", "masVersion": "v4.17", "storeUrl": "https://apps.apple.com/tw/app/%E8%88%AA%E7%A9%BA%E6%B0%A3%E8%B1%A1%E8%B3%87%E8%A8%8A/id1316298782", "appleId": "1316298782"}, {"appName": "上海商業儲蓄銀行『掌上銀』", "org": "上海商業儲蓄銀行股份有限公司", "masVersion": "v1.03.0013", "storeUrl": "https://apps.apple.com/us/app/id1549778747", "appleId": "1549778747"}, {"appName": "GB2BAPP", "org": "台新國際商業銀行", "masVersion": "v3.0.2", "storeUrl": "", "appleId": ""}, {"appName": "台新銀行 「台新手付」", "org": "台新國際商業銀行", "masVersion": "v1.5.12", "storeUrl": "", "appleId": ""}, {"appName": "國泰世華網路銀行 CUBE", "org": "國泰世華商業銀行股份有限公司", "masVersion": "v7.7.2201", "storeUrl": "https://apps.apple.com/tw/app/%E5%9C%8B%E6%B3%B0%E4%B8%96%E8%8F%AF%E7%B6%B2%E8%B7%AF%E9%8A%80%E8%A1%8Ccube/id373500505", "appleId": "373500505"}, {"appName": "上海商業儲蓄銀行『預約交易』", "org": "上海商業儲蓄銀行股份有限公司", "masVersion": "v2.5", "storeUrl": "https://apps.apple.com/us/app/id1169385723", "appleId": "1169385723"}, {"appName": "上海商業儲蓄銀行『行動守護』", "org": "上海商業儲蓄銀行股份有限公司", "masVersion": "v1.1.3", "storeUrl": "https://apps.apple.com/us/app/id1269152601", "appleId": "1269152601"}, {"appName": "國立臺灣圖書館-無障礙閱讀", "org": "凌網資訊股份有限公司", "masVersion": "v4.4.13", "storeUrl": "", "appleId": ""}, {"appName": "永豐基金 e 大幸福", "org": "永豐證券投資信託股份有限公司", "masVersion": "v2.0.4", "storeUrl": "https://apps.apple.com/us/app/%E6%B0%B8%E8%B1%90%E5%9F%BA%E9%87%91-e%E5%A4%A7%E5%B9%B8%E7%A6%8F/id922760186", "appleId": "922760186"}, {"appName": "行動雲科", "org": "國立雲林科技大學", "masVersion": "v1.12.4", "storeUrl": "", "appleId": ""}, {"appName": "行動刷卡", "org": "毅山科技股份有限公司", "masVersion": "v1.0.22", "storeUrl": "", "appleId": ""}, {"appName": "國泰優惠CUBE Rewards", "org": "國泰世華商業銀行股份有限公司", "masVersion": "v13.12.0", "storeUrl": "https://apps.apple.com/us/app/%E5%9C%8B%E6%B3%B0%E5%84%AA%E6%83%A0cube-rewards/id425309574", "appleId": "425309574"}, {"appName": "彰銀淘金王", "org": "彰化銀行", "masVersion": "v2.0.23.2", "storeUrl": "", "appleId": ""}, {"appName": "富邦產險", "org": "富邦產物保險股份有限公司", "masVersion": "v3.000", "storeUrl": "https://apps.apple.com/tw/app/富邦產險/id1450136384", "appleId": "1450136384"}, {"appName": "CTBC SPORTS", "org": "宏碁資訊服務股份有限公司", "masVersion": "v1.0.7", "storeUrl": "https://apps.apple.com/tw/app/ctbc-sports/id6456410308", "appleId": "6456410308"}, {"appName": "移動贏家", "org": "第一金證券股份有限公司", "masVersion": "v2.1.23.0", "storeUrl": "https://apps.apple.com/tw/app/%E7%AC%AC%E4%B8%80%E9%87%91%E8%AD%89%E5%88%B8-%E7%A7%BB%E5%8B%95%E8%B4%8F%E5%AE%B6/id372954566", "appleId": "372954566"}, {"appName": "國軍服裝供售站(陸軍)", "org": "臺南企業股份有限公司", "masVersion": "v1.1", "storeUrl": "", "appleId": ""}, {"appName": "國防部空軍服裝供售站", "org": "翔耀實業股份有限公司", "masVersion": "v1.2", "storeUrl": "https://apps.apple.com/tw/app/國防部空軍服裝供售站/id6749287762", "appleId": "6749287762"}, {"appName": "中國信託證券-點富王", "org": "中國信託綜合證券股份有限公司", "masVersion": "v2.1.8.0", "storeUrl": "https://apps.apple.com/tw/app/%E4%B8%AD%E5%9C%8B%E4%BF%A1%E8%A8%97%E8%AD%89%E5%88%B8-%E9%BB%9E%E5%AF%8C%E7%8E%8B/id451112994", "appleId": "451112994"}, {"appName": "NCCNET mPOS 行動收單業務", "org": "聯合信用卡處理中心", "masVersion": "v2.7.6", "storeUrl": "https://apps.apple.com/tw/app/nccnet-mpos行動收單業務/id1073907094", "appleId": "1073907094"}, {"appName": "QR收款", "org": "聯合信用卡處理中心", "masVersion": "v1.3.5", "storeUrl": "https://apps.apple.com/tw/app/qr收款/id1440104950", "appleId": "1440104950"}, {"appName": "TAIPEION", "org": "臺北市政府資訊局", "masVersion": "v17.0.3", "storeUrl": "", "appleId": ""}, {"appName": "Pi 拍錢包", "org": "拍付國際資訊股份有限公司", "masVersion": "v2.42.10", "storeUrl": "https://apps.apple.com/tw/app/pi-拍錢包/id975840583", "appleId": "975840583"}, {"appName": "凱基人壽", "org": "凱基人壽保險股份有限公司", "masVersion": "v2.0.030", "storeUrl": "https://apps.apple.com/tw/app/%E5%87%B1%E5%9F%BA%E4%BA%BA%E5%A3%BD/id1564497413", "appleId": "1564497413"}, {"appName": "Earthwork gps", "org": "超鉞科技股份有限公司", "masVersion": "v1.0.8", "storeUrl": "", "appleId": ""}, {"appName": "基隆垃圾車來了", "org": "亞旭電腦股份有限公司", "masVersion": "v1.10.0", "storeUrl": "https://apps.apple.com/tw/app/基隆垃圾車來了/id6504391215", "appleId": "6504391215"}, {"appName": "將來銀行", "org": "將來商業銀行股份有限公司", "masVersion": "v1.18.0", "storeUrl": "https://apps.apple.com/tw/app/將來銀行-next-bank/id1528472238", "appleId": "1528472238"}, {"appName": "保險存摺", "org": "中華民國人壽保險商業同業公會", "masVersion": "v1.1.162", "storeUrl": "https://apps.apple.com/us/app/%E4%BF%9D%E9%9A%AA%E5%AD%98%E6%91%BA/id1602613149", "appleId": "1602613149"}, {"appName": "行動政大", "org": "國立政治大學", "masVersion": "v2.8.11", "storeUrl": "https://apps.apple.com/tw/app/行動政大/id1029837090", "appleId": "1029837090"}, {"appName": "ETJ 易通金", "org": "犇亞證券股份有限公司", "masVersion": "v38", "storeUrl": "https://apps.apple.com/tw/app/etj-易通金/id1501276531", "appleId": "1501276531"}, {"appName": "台大 CARES", "org": "倚天酷碁股份有限公司", "masVersion": "v1.13.1", "storeUrl": "", "appleId": ""}, {"appName": "新北愛BOOK", "org": "新北市立圖書館", "masVersion": "v5.0.4", "storeUrl": "https://apps.apple.com/tw/app/%E6%96%B0%E5%8C%97%E6%84%9B-book/id609703087", "appleId": "609703087"}, {"appName": "高雄校園通", "org": "全誼資訊股份有限公司", "masVersion": "v1.01.151", "storeUrl": "https://apps.apple.com/tw/app/id6526476119", "appleId": "6526476119"}, {"appName": "賣貨便賣家版", "org": "統一資訊股份有限公司", "masVersion": "v1.1.0(1138)", "storeUrl": "", "appleId": ""}, {"appName": "犬蹤地圖", "org": "宸訊科技股份有限公司", "masVersion": "v1.0.0(8)", "storeUrl": "", "appleId": ""}, {"appName": "新北智慧社區", "org": "為之行銷有限公司", "masVersion": "v2.4.1", "storeUrl": "", "appleId": ""}, {"appName": "GoodParty 享派兌", "org": "哲煜科技股份有限公司", "masVersion": "v1.1.90", "storeUrl": "https://apps.apple.com/tw/app/goodparty-享派兌/id1462410788", "appleId": "1462410788"}, {"appName": "彰銀線上開戶", "org": "彰化銀行", "masVersion": "v1.2.1", "storeUrl": "", "appleId": ""}, {"appName": "彰銀企業行動網", "org": "彰化銀行", "masVersion": "v2.0.0", "storeUrl": "", "appleId": ""}, {"appName": "PilotTV_Mediacare", "org": "前線媒體股份有限公司", "masVersion": "v1.0.4(2)", "storeUrl": "", "appleId": ""}, {"appName": "Jubo健康", "org": "智齡科技股份有限公司", "masVersion": "v1.0.8", "storeUrl": "", "appleId": ""}, {"appName": "遠銀FX Margin", "org": "遠東國際商業銀行股份有限公司", "masVersion": "v6.0.19", "storeUrl": "https://apps.apple.com/fr/app/id1133425330", "appleId": "1133425330"}, {"appName": "遠銀Margin", "org": "遠東國際商業銀行股份有限公司", "masVersion": "v6.0.23", "storeUrl": "https://apps.apple.com/us/app/id1072689077", "appleId": "1072689077"}, {"appName": "光和 e 點贏", "org": "光和證券股份有限公司", "masVersion": "v3.0.7.7", "storeUrl": "https://apps.apple.com/tw/app/id1410085190", "appleId": "1410085190"}, {"appName": "成功大學圖書館", "org": "國立成功大學", "masVersion": "v1.9", "storeUrl": "https://apps.apple.com/tw/app/id1080535737", "appleId": "1080535737"}, {"appName": "福勝 e 指通", "org": "福勝證券股份有限公司", "masVersion": "v3.0.1.0", "storeUrl": "https://apps.apple.com/tw/app/福勝e指通/id1152785575", "appleId": "1152785575"}, {"appName": "Bankee+", "org": "遠東國際商業銀行股份有限公司", "masVersion": "v2.0.26", "storeUrl": "https://apps.apple.com/tw/app/bankee/id6443811867", "appleId": "6443811867"}, {"appName": "遠東商銀", "org": "遠東國際商業銀行股份有限公司", "masVersion": "v2.0.30", "storeUrl": "https://apps.apple.com/tw/app/id1304264514", "appleId": "1304264514"}, {"appName": "彰銀行動網", "org": "彰化銀行", "masVersion": "v1.2.8", "storeUrl": "", "appleId": ""}, {"appName": "施工管理e化APP", "org": "臺中市政府都市發展局", "masVersion": "v4.6.8.1", "storeUrl": "", "appleId": ""}, {"appName": "ezPay簡單付", "org": "簡單行動支付股份有限公司", "masVersion": "v1.1.7", "storeUrl": "https://apps.apple.com/tw/app/ezpay%E7%B0%A1%E5%96%AE%E4%BB%98/id1006503832", "appleId": "1006503832"}, {"appName": "新北市寬頻、弱電管道（溝）及纜線綜合管理系統", "org": "新北市政府養護工程處", "masVersion": "v1.1.1", "storeUrl": "", "appleId": ""}, {"appName": "彰銀財好收", "org": "彰化銀行", "masVersion": "v1.2.19", "storeUrl": "", "appleId": ""}, {"appName": "信聯社南區資訊中心2.0", "org": "中華民國信用合作社聯合社南區聯合資訊處理中心", "masVersion": "v1.0.10", "storeUrl": "https://apps.apple.com/tw/app/%E4%BF%A1%E8%81%AF%E7%A4%BE%E5%8D%97%E5%8D%80%E8%B3%87%E8%A8%8A%E4%B8%AD%E5%BF%832-0/id6474295443", "appleId": "6474295443"}, {"appName": "華泰 e 企通", "org": "華泰商業銀行", "masVersion": "v2.0.19", "storeUrl": "https://apps.apple.com/tw/app/%E8%8F%AF%E6%B3%B0e%E4%BC%81%E9%80%9A/id1144316919", "appleId": "1144316919"}, {"appName": "華泰行動銀行", "org": "華泰商業銀行", "masVersion": "v2.0.5", "storeUrl": "https://apps.apple.com/tw/app/%E8%8F%AF%E6%B3%B0%E8%A1%8C%E5%8B%95%E9%8A%80%E8%A1%8C/id1444423291", "appleId": "1444423291"}, {"appName": "野村My基金", "org": "野村證券投資信託股份有限公司", "masVersion": "v1.1.0", "storeUrl": "", "appleId": ""}, {"appName": "oplate 樂齡遊戲", "org": "頑趣股份有限公司", "masVersion": "v1.4.4", "storeUrl": "https://apps.apple.com/tw/app/oplate%E6%A8%82%E9%BD%A1%E9%81%8A%E6%88%B2/id1505511335", "appleId": "1505511335"}, {"appName": "新百王「雲端行動下單」", "org": "三竹資訊股份有限公司", "masVersion": "v2.0.10.12", "storeUrl": "https://apps.apple.com/tw/app/新百王-雲端行動下單/id647092506", "appleId": "647092506"}, {"appName": "臺中長照即時通", "org": "臺中市政府衛生局", "masVersion": "v1.8.3", "storeUrl": "https://apps.apple.com/tw/app/id1521185659", "appleId": "1521185659"}, {"appName": "TFAM", "org": "臺北市立美術館", "masVersion": "v1.0", "storeUrl": "https://apps.apple.com/tw/app/臺北市立美術館taipei-fine-arts-museum/id1000357466", "appleId": "1000357466"}, {"appName": "現在玩台北", "org": "千享國際企業股份有限公司", "masVersion": "v4.1.43", "storeUrl": "https://apps.apple.com/tw/app/%E7%8F%BE%E5%9C%A8%E7%8E%A9%E5%8F%B0%E5%8C%97/id549743255", "appleId": "549743255"}, {"appName": "元大人壽iCare", "org": "元大人壽保險股份有限公司", "masVersion": "v2.42", "storeUrl": "https://apps.apple.com/tw/app/元大人壽-icare/id1093384511", "appleId": "1093384511"}, {"appName": "元大人壽 行動投保APP", "org": "元大人壽保險股份有限公司", "masVersion": "v3.01", "storeUrl": "", "appleId": ""}, {"appName": "zingala銀角零卡", "org": "中租迪和股份有限公司", "masVersion": "v3.9.7", "storeUrl": "https://apps.apple.com/tw/app/zingala%E9%8A%80%E8%A7%92%E9%9B%B6%E5%8D%A1/id1434800584", "appleId": "1434800584"}, {"appName": "zingala商家", "org": "中租迪和股份有限公司", "masVersion": "v7.25.10", "storeUrl": "https://apps.apple.com/tw/app/zingala商家/id1390161274", "appleId": "1390161274"}, {"appName": "農產業天然災害現地照相", "org": "宸訊科技股份有限公司", "masVersion": "v1.3.15", "storeUrl": "https://apps.apple.com/us/app/農產業天然災害現地照相/id1622354406", "appleId": "1622354406"}, {"appName": "統一發票兌獎", "org": "財金資訊股份有限公司", "masVersion": "v6.0630.30", "storeUrl": "", "appleId": ""}, {"appName": "群益e櫃台", "org": "群益金鼎證券股份有限公司", "masVersion": "v3.1.15", "storeUrl": "https://apps.apple.com/us/app/id1069752783", "appleId": "1069752783"}, {"appName": "台北通 TaipeiPASS", "org": "臺北市政府資訊局", "masVersion": "v1.0.84", "storeUrl": "https://apps.apple.com/tw/app/%E5%8F%B0%E5%8C%97%E9%80%9Ataipeipass/id1518746263", "appleId": "1518746263"}, {"appName": "樂活氣象-中央氣象署", "org": "交通部中央氣象署", "masVersion": "v4.6.20250923", "storeUrl": "https://apps.apple.com/tw/app/id1259755371", "appleId": "1259755371"}, {"appName": "中信服務讚", "org": "中國信託綜合證券股份有限公司", "masVersion": "v6.1.0", "storeUrl": "https://apps.apple.com/tw/app/%E4%B8%AD%E4%BF%A1%E6%9C%8D%E5%8B%99%E8%AE%9A/id1271299857", "appleId": "1271299857"}, {"appName": "中信亮點", "org": "中國信託綜合證券股份有限公司", "masVersion": "v2.20.0", "storeUrl": "https://apps.apple.com/tw/app/id1411101548", "appleId": "1411101548"}, {"appName": "合作金庫證券 －「金庫e 證券」", "org": "三竹資訊股份有限公司", "masVersion": "v2.1.7.5", "storeUrl": "https://apps.apple.com/tw/app/合作金庫證券-金庫e證券/id586481877", "appleId": "586481877"}, {"appName": "合作金庫證券 －「金庫e 證券」for iPad", "org": "三竹資訊股份有限公司", "masVersion": "v2.1.7.5", "storeUrl": "", "appleId": ""}, {"appName": "CeE", "org": "台灣中油股份有限公司煉製研究所", "masVersion": "v1.0.1", "storeUrl": "", "appleId": ""}, {"appName": "Let's購", "org": "板信商業銀行股份有限公司", "masVersion": "v1.4.0", "storeUrl": "https://apps.apple.com/tw/app/lets%E8%B3%BC/id1619450601", "appleId": "1619450601"}, {"appName": "板信e企發", "org": "板信商業銀行股份有限公司", "masVersion": "v1.4.0", "storeUrl": "https://apps.apple.com/tw/app/%E6%9D%BF%E4%BF%A1e%E4%BC%81%E7%99%BC/id1561103125", "appleId": "1561103125"}, {"appName": "板信商銀", "org": "板信商業銀行股份有限公司", "masVersion": "v4.12.0", "storeUrl": "https://apps.apple.com/us/app/%E6%9D%BF%E4%BF%A1%E8%A1%8C%E5%8B%95%E9%8A%80%E8%A1%8Capp/id992329064", "appleId": "992329064"}, {"appName": "Meeting Ink", "org": "迪威智能股份有限公司", "masVersion": "v1.0.22", "storeUrl": "https://apps.apple.com/us/app/meeting-ink-ai-notetaker/id6499269022", "appleId": "6499269022"}, {"appName": "中央氣象署W - 生活氣象", "org": "中央氣象署", "masVersion": "v5.8.4", "storeUrl": "", "appleId": ""}, {"appName": "經濟型平坦度行動檢測(ERI_Swift)_新版", "org": "新北市政府養護工程處", "masVersion": "v1.6", "storeUrl": "", "appleId": ""}, {"appName": "WiFi BodyCam 微型攝影機", "org": "原動力量科技有限公司", "masVersion": "v1.0.5", "storeUrl": "", "appleId": ""}, {"appName": "群益行動贏家", "org": "群益金鼎證券股份有限公司", "masVersion": "v2.7.10", "storeUrl": "https://apps.apple.com/us/app/id1469014227", "appleId": "1469014227"}, {"appName": "iLib Reader 國資圖電子書", "org": "凌網資訊股份有限公司", "masVersion": "v1.6.9", "storeUrl": "https://apps.apple.com/tw/app/ilib-reader-國資圖電子書/id1402417970", "appleId": "1402417970"}, {"appName": "致和證券", "org": "致和證券股份有限公司", "masVersion": "v3.0.0.5", "storeUrl": "https://apps.apple.com/tw/app/id500593261", "appleId": "500593261"}, {"appName": "iRent", "org": "和雲行動服務股份有限公司", "masVersion": "v5.11.100", "storeUrl": "https://apps.apple.com/tw/app/id860552248", "appleId": "860552248"}, {"appName": "新北市iPolice", "org": "新北市政府警察局", "masVersion": "v4.3.44", "storeUrl": "https://apps.apple.com/tw/app/%E6%96%B0%E5%8C%97%E5%B8%82ipolice/id529476006", "appleId": "529476006"}, {"appName": "行動自然人憑證", "org": "數位身分股份有限公司", "masVersion": "v2.7.0", "storeUrl": "", "appleId": ""}, {"appName": "兆豐銀行", "org": "兆豐國際商業銀行股份有限公司", "masVersion": "v2.4.12", "storeUrl": "https://apps.apple.com/tw/app/id1461448957", "appleId": "1461448957"}, {"appName": "兆豐兩岸購", "org": "兆豐國際商業銀行股份有限公司", "masVersion": "v2.9.5", "storeUrl": "https://apps.apple.com/tw/app/id1173387339", "appleId": "1173387339"}, {"appName": "兆豐全球金融行動網", "org": "兆豐國際商業銀行股份有限公司", "masVersion": "v3.3.15", "storeUrl": "https://apps.apple.com/tw/app/id833293345", "appleId": "833293345"}, {"appName": "一卡通 iPASS MONEY", "org": "一卡通票證股份有限公司", "masVersion": "v1.25.1", "storeUrl": "https://apps.apple.com/tw/app/ipass-money/id1664639200", "appleId": "1664639200"}, {"appName": "和潤E指貸", "org": "和潤企業股份有限公司", "masVersion": "v2.0.6", "storeUrl": "", "appleId": ""}, {"appName": "新北消數位整合", "org": "麥司奇科技股份有限公司", "masVersion": "v1.5.0", "storeUrl": "", "appleId": ""}, {"appName": "康和e指通", "org": "康和期貨股份有限公司", "masVersion": "v1.9.1", "storeUrl": "https://play.google.com/store/apps/details?id=com.concord.securities.mBroker&hl=zh_TW", "appleId": ""}, {"appName": "國衛院打卡", "org": "艾富資訊股份有限公司", "masVersion": "v1.1.0", "storeUrl": "", "appleId": ""}, {"appName": "兆豐身分認證", "org": "兆豐國際商業銀行股份有限公司", "masVersion": "v10.1.0", "storeUrl": "https://apps.apple.com/tw/app/id1658961341", "appleId": "1658961341"}, {"appName": "CB達人", "org": "群益金鼎證券股份有限公司", "masVersion": "v1.1.0", "storeUrl": "https://apps.apple.com/us/app/id1548392718", "appleId": "1548392718"}, {"appName": "統一 e 起發", "org": "統一綜合證券股份有限公司", "masVersion": "v100000013", "storeUrl": "", "appleId": ""}, {"appName": "永豐銀行行動銀行", "org": "永豐商業銀行股份有限公司", "masVersion": "v1.0.0", "storeUrl": "", "appleId": ""}, {"appName": "台鐵 e 訂通", "org": "國營臺灣鐵路股份有限公司", "masVersion": "v2.1.23", "storeUrl": "https://apps.apple.com/tw/app/%E5%8F%B0%E9%90%B5e%E8%A8%82%E9%80%9A/id1441617748", "appleId": "1441617748"}, {"appName": "群益一戶通", "org": "群益金鼎證券股份有限公司", "masVersion": "v2.0.2.2", "storeUrl": "https://apps.apple.com/tw/app/id1511707696", "appleId": "1511707696"}, {"appName": "華南永昌綜合證券", "org": "華南永昌綜合證券", "masVersion": "v2.0.27.3", "storeUrl": "", "appleId": ""}, {"appName": "華南永昌綜合證券 for iPad", "org": "華南永昌綜合證券", "masVersion": "v2.0.27.3", "storeUrl": "", "appleId": ""}, {"appName": "元大期貨精靈", "org": "元大期貨股份有限公司", "masVersion": "v5.2.19", "storeUrl": "https://apps.apple.com/tw/app/元大期貨精靈", "appleId": ""}, {"appName": "元大行動精靈 (iOS)", "org": "元大證券股份有限公司", "masVersion": "v2.2.10.1", "storeUrl": "https://apps.apple.com/tw/app/%E5%85%83%E5%A4%A7%E8%A1%8C%E5%8B%95%E7%B2%BE%E9%9D%88/id504795043", "appleId": "504795043"}, {"appName": "群益大老鷹", "org": "群益金鼎證券股份有限公司", "masVersion": "v3.1.26", "storeUrl": "https://apps.apple.com/us/app/id1182280010", "appleId": "1182280010"}, {"appName": "嗶嗶繳", "org": "臺灣網路認證股份有限公司", "masVersion": "v1.4.2", "storeUrl": "https://itunes.apple.com/tw/app/嗶嗶繳/id1269404145?mt=8", "appleId": "1269404145"}, {"appName": "元大行動精靈 (iPad)", "org": "元大證券股份有限公司", "masVersion": "v2.2.10.1", "storeUrl": "https://apps.apple.com/tw/app/%E5%85%83%E5%A4%A7%E8%A1%8C%E5%8B%95%E7%B2%BE%E9%9D%88/id504795043?platform=ipad", "appleId": "504795043"}, {"appName": "輔具 EasyGo", "org": "康和資訊系統股份有限公司", "masVersion": "v1.0.5", "storeUrl": "https://apps.apple.com/tw/app/%E8%BC%94%E5%85%B7easygo/id6449412543", "appleId": "6449412543"}, {"appName": "通關e便捷", "org": "財政部關務署", "masVersion": "v1.0.3", "storeUrl": "https://apps.apple.com/tw/app/通關e便捷/id6737682840", "appleId": "6737682840"}, {"appName": "中信利吉通", "org": "中國信託綜合證券股份有限公司", "masVersion": "v1.4.8", "storeUrl": "", "appleId": ""}, {"appName": "溯源農糧產品追溯系統", "org": "凌誠科技股份有限公司", "masVersion": "v1.4.5", "storeUrl": "https://apps.apple.com/tw/app/id927823350", "appleId": "927823350"}, {"appName": "富邦證券「富邦e點通」", "org": "富邦綜合證券股份有限公司", "masVersion": "v2.3.26.3", "storeUrl": "https://apps.apple.com/tw/app/%E5%AF%8C%E9%82%A6%E8%AD%89%E5%88%B8-%E5%AF%8C%E9%82%A6e%E9%BB%9E%E9%80%9A/id363720354", "appleId": "363720354"}, {"appName": "富邦證券「富邦e點通HD」", "org": "富邦綜合證券股份有限公司", "masVersion": "v2.3.26.3", "storeUrl": "", "appleId": ""}, {"appName": "土銀證券「土銀e行動」", "org": "臺灣土地銀行股份有限公司", "masVersion": "v2.0.12.1", "storeUrl": "", "appleId": ""}, {"appName": "群益掌中財神全球通", "org": "群益金鼎證券股份有限公司", "masVersion": "v2.1.18.2", "storeUrl": "https://apps.apple.com/tw/app/%E7%BE%A4%E7%9B%8A%E8%AD%89%E5%88%B8-%E6%8E%8C%E4%B8%AD%E8%B2%A1%E7%A5%9E%E5%85%A8%E7%90%83%E9%80%9A/id1071778543", "appleId": "1071778543"}, {"appName": "新光銀行", "org": "臺灣新光商業銀行股份有限公司", "masVersion": "v5.6.1", "storeUrl": "https://apps.apple.com/tw/app/%E6%96%B0%E5%85%89%E9%8A%80%E8%A1%8C/id495872725", "appleId": "495872725"}, {"appName": "全家便利商店 My FamiPort", "org": "全家便利商店股份有限公司", "masVersion": "v25101501", "storeUrl": "https://apps.apple.com/tw/app/my-famiport/id926152183", "appleId": "926152183"}, {"appName": "全家便利商店 FamilyMart", "org": "全家便利商店股份有限公司", "masVersion": "v8.21.0", "storeUrl": "https://apps.apple.com/tw/app/familymart/id431477571", "appleId": "431477571"}, {"appName": "聯邦行動銀行", "org": "聯邦商業銀行股份有限公司", "masVersion": "v2.3.4", "storeUrl": "https://apps.apple.com/tw/app/id1537067533", "appleId": "1537067533"}, {"appName": "京匯通-京速 PAY", "org": "京城商業銀行股份有限公司", "masVersion": "v3.1.7", "storeUrl": "https://apps.apple.com/tw/app/%E4%BA%AC%E5%9F%8E%E9%8A%80%E8%A1%8C-%E4%BA%AC%E5%8C%AF%E9%80%9A-%E5%85%A8%E7%90%83%E6%95%B8%E4%BD%8D%E5%8C%AF%E6%AC%BE-%E4%BA%AC%E9%80%9Fpay-q-send/id6443985143", "appleId": "6443985143"}, {"appName": "京城企業家", "org": "京城商業銀行股份有限公司", "masVersion": "v3.0.10", "storeUrl": "https://apps.apple.com/tw/app/%E4%BA%AC%E5%9F%8E%E4%BC%81%E6%A5%AD%E5%AE%B6/id1113986856", "appleId": "1113986856"}, {"appName": "京城行動銀行", "org": "京城商業銀行股份有限公司", "masVersion": "v5.1.6", "storeUrl": "https://apps.apple.com/tw/app/%E4%BA%AC%E5%9F%8E%E8%A1%8C%E5%8B%95%E9%8A%80%E8%A1%8C/id1152332043", "appleId": "1152332043"}, {"appName": "New New Bank", "org": "聯邦商業銀行股份有限公司", "masVersion": "v4.3.1", "storeUrl": "https://apps.apple.com/tw/app/new-new-bank/id1425698359", "appleId": "1425698359"}, {"appName": "聯邦證券「聯邦發發發」", "org": "聯邦銀行證券", "masVersion": "v3.0.0.6", "storeUrl": "https://apps.apple.com/tw/app/id380421671", "appleId": "380421671"}, {"appName": "I 效率 Iperform", "org": "安聯人壽保險股份有限公司", "masVersion": "v6.3.1.48", "storeUrl": "", "appleId": ""}, {"appName": "安聯e服務Pro", "org": "安聯人壽保險股份有限公司", "masVersion": "v5.6.0", "storeUrl": "https://apps.apple.com/tw/app/%E5%AE%89%E8%81%AF%E4%BA%BA%E5%A3%BD-%E5%AE%89%E8%81%AFe%E6%9C%8D%E5%8B%99pro/id1276984089?l=zh", "appleId": "1276984089"}, {"appName": "新行動公文", "org": "富邦金融控股股份有限公司", "masVersion": "v3.4.0", "storeUrl": "", "appleId": ""}, {"appName": "CashPro", "org": "美商美國銀行股份有限公司", "masVersion": "v25.04.02", "storeUrl": "https://apps.apple.com/tw/app/cashpro/id1161830944", "appleId": "1161830944"}, {"appName": "GoOcean 海洋遊憩風險資訊", "org": "中華民國海洋委員會國家海洋研究院", "masVersion": "v2.5", "storeUrl": "https://apps.apple.com/tw/app/goocean-%E6%B5%B7%E6%B4%8B%E9%81%8A%E6%86%A9%E9%A2%A8%E9%9A%AA%E8%B3%87%E8%A8%8A/id1632553148", "appleId": "1632553148"}, {"appName": "GoOcean Lite", "org": "中華民國海洋委員會國家海洋研究院", "masVersion": "v1.7", "storeUrl": "https://apps.apple.com/tw/app/goocean-lite/id6670376897", "appleId": "6670376897"}, {"appName": "i 繳費", "org": "中國信託商業銀行", "masVersion": "v5.1.3", "storeUrl": "https://itunes.apple.com/tw/app/i-jiao-fei/id941474962?l=zh&mt=8", "appleId": "941474962"}, {"appName": "臺北好行", "org": "資拓宏宇國際股份有限公司", "masVersion": "v10.4.11", "storeUrl": "", "appleId": ""}, {"appName": "USPACE", "org": "悠勢科技股份有限公司", "masVersion": "v6.6.12", "storeUrl": "https://apps.apple.com/us/app/uspace/id1454077921", "appleId": "1454077921"}, {"appName": "隨身證券", "org": "國泰綜合證券股份有限公司", "masVersion": "v2.0.24.0", "storeUrl": "https://apps.apple.com/tw/app/id380450119", "appleId": "380450119"}, {"appName": "Acer 行動分機", "org": "宏碁股份有限公司", "masVersion": "v2.08.2004", "storeUrl": "https://apps.apple.com/tw/app/id1249172992", "appleId": "1249172992"}, {"appName": "Fubon HR+", "org": "富邦金融控股股份有限公司", "masVersion": "v3.14.1", "storeUrl": "", "appleId": ""}, {"appName": "國圖到你家", "org": "財團法人工業技術研究院", "masVersion": "v2.15", "storeUrl": "https://apps.apple.com/tw/app/國圖到你家/id1534844954", "appleId": "1534844954"}, {"appName": "群益超i贏", "org": "群益金鼎證券股份有限公司", "masVersion": "v1.0.3", "storeUrl": "https://apps.apple.com/tw/app/%E7%BE%A4%E7%9B%8A%E8%B6%85i%E8%B4%8F/id6466363694", "appleId": "6466363694"}, {"appName": "AR2VR導覽眼鏡", "org": "阿特發互動科技股份有限公司", "masVersion": "v2.5.4", "storeUrl": "https://apps.apple.com/tw/app/ar2vr%E5%B0%8E%E8%A6%BD%E7%9C%BC%E9%8F%A1-cardboard/id1252991576", "appleId": "1252991576"}, {"appName": "中油Pay", "org": "台灣中油股份有限公司", "masVersion": "v2.0.25", "storeUrl": "https://apps.apple.com/tw/app/中油pay/id1475467410", "appleId": "1475467410"}, {"appName": "遠傳心生活", "org": "遠傳電信股份有限公司", "masVersion": "v10.19.198", "storeUrl": "", "appleId": ""}, {"appName": "公害報報", "org": "振興發科技有限公司", "masVersion": "v2.0.2", "storeUrl": "", "appleId": ""}, {"appName": "新竹臺大分院視訊門診", "org": "國立臺灣大學醫學院附設醫院新竹臺大分院", "masVersion": "v1.3.6", "storeUrl": "https://apps.apple.com/tw/app/%E6%96%B0%E7%AB%B9%E8%87%BA%E5%A4%A7%E5%88%86%E9%99%A2%E8%A6%96%E8%A8%8A%E8%A8%BA%E7%99%82/id1629350768", "appleId": "1629350768"}, {"appName": "OPENTIX", "org": "國家表演藝術中心國家兩廳院", "masVersion": "v2.159.209", "storeUrl": "https://apps.apple.com/tw/app/opentix/id1502673295", "appleId": "1502673295"}, {"appName": "聯卡e客服", "org": "聯合信用卡處理中心", "masVersion": "v1.5.9", "storeUrl": "https://apps.apple.com/tw/app/聯卡e客服/id1528932073", "appleId": "1528932073"}, {"appName": "行動水情", "org": "三川雲科技股份有限公司", "masVersion": "v2.16", "storeUrl": "https://apps.apple.com/tw/app/id487536302", "appleId": "487536302"}, {"appName": "秀泰影城", "org": "買買科技股份有限公司", "masVersion": "v2.9.110", "storeUrl": "", "appleId": ""}, {"appName": "淡水一信行動銀行+", "org": "淡水第一信用合作社", "masVersion": "v1.0.6", "storeUrl": "https://apps.apple.com/tw/app/%E6%B7%A1%E6%B0%B4%E4%B8%80%E4%BF%A1%E8%A1%8C%E5%8B%95%E9%8A%80%E8%A1%8C/id6737756389", "appleId": "6737756389"}, {"appName": "土銀行動銀行", "org": "臺灣土地銀行股份有限公司", "masVersion": "v5.32.1", "storeUrl": "https://apps.apple.com/tw/app/%E5%9C%9F%E9%8A%80%E8%A1%8C%E5%8B%95%E9%8A%80%E8%A1%8C/id1301131992", "appleId": "1301131992"}, {"appName": "土地銀行企業網銀", "org": "臺灣土地銀行股份有限公司", "masVersion": "v4.0.3", "storeUrl": "https://apps.apple.com/tw/app/%E5%9C%9F%E5%9C%B0%E9%8A%80%E8%A1%8C%E4%BC%81%E6%A5%AD%E7%B6%B2%E9%8A%80/id1152293855", "appleId": "1152293855"}, {"appName": "凱基銀行", "org": "凱基商業銀行股份有限公司", "masVersion": "v0.24.321544", "storeUrl": "https://apps.apple.com/tw/app/%E5%87%B1%E5%9F%BA%E9%8A%80%E8%A1%8C/id1623779989", "appleId": "1623779989"}, {"appName": "FIBREVIEW", "org": "琺博工業有限公司", "masVersion": "v7.6.27", "storeUrl": "https://apps.apple.com/tw/app/fibreview/id6742233793", "appleId": "6742233793"}, {"appName": "彰化孔子廟及周邊文化景點", "org": "采義科技有限公司", "masVersion": "v0.4.4", "storeUrl": "https://apps.apple.com/gt/app/彰化孔子廟及周邊文化景點/id6705131666", "appleId": "6705131666"}, {"appName": "理財快e富", "org": "凱基證券股份有限公司", "masVersion": "v1.60.0", "storeUrl": "https://apps.apple.com/tw/app/理財快e富/id1278795372", "appleId": "1278795372"}, {"appName": "隨身e策略", "org": "凱基證券股份有限公司", "masVersion": "v2.26.0", "storeUrl": "https://apps.apple.com/tw/app/隨身e策略/id1473914290", "appleId": "1473914290"}, {"appName": "瑞興房貸鑑價", "org": "瑞興商業銀行股份有限公司", "masVersion": "v1.0.10", "storeUrl": "https://apps.apple.com/tw/app/%E7%91%9E%E8%88%88%E6%88%BF%E8%B2%B8%E9%91%91%E5%83%B9/id1181333578", "appleId": "1181333578"}, {"appName": "瑞興理財平台", "org": "瑞興商業銀行股份有限公司", "masVersion": "v4.087", "storeUrl": "https://apps.apple.com/tw/app/%E7%91%9E%E8%88%88%E7%90%86%E8%B2%A1%E5%B9%B3%E5%8F%B0/id781261072", "appleId": "781261072"}, {"appName": "承攬商工作許可證系統管理", "org": "鴻才科技股份有限公司", "masVersion": "v1.0.33", "storeUrl": "", "appleId": ""}, {"appName": "ezPretty 店家", "org": "預約科技行銷股份有限公司", "masVersion": "v39.0", "storeUrl": "https://apps.apple.com/tw/app/ezpretty%E5%BA%97%E5%AE%B6/id1024659646", "appleId": "1024659646"}, {"appName": "豬場e把抓", "org": "凌誠科技股份有限公司", "masVersion": "v2.3.10", "storeUrl": "https://apps.apple.com/tw/app/id1414128496", "appleId": "1414128496"}, {"appName": "農務e把抓", "org": "凌誠科技股份有限公司", "masVersion": "v1.9.1", "storeUrl": "https://apps.apple.com/tw/app/id1028218751", "appleId": "1028218751"}, {"appName": "中國信託行動銀行", "org": "中國信託商業銀行", "masVersion": "v5.2.12", "storeUrl": "", "appleId": ""}, {"appName": "數位憑證皮夾", "org": "數位發展部", "masVersion": "v1.0.0-beta.1+20251008_01", "storeUrl": "https://apps.apple.com/tw/app/id6742222992", "appleId": "6742222992"}, {"appName": "綠界Pay", "org": "綠界科技股份有限公司", "masVersion": "v2.5.0", "storeUrl": "https://apps.apple.com/tw/app/id6476751523", "appleId": "6476751523"}, {"appName": "汗水不白流(豐城)", "org": "永豐商業銀行(股)公司零售金融處", "masVersion": "v3.5.1", "storeUrl": "https://apps.apple.com/tw/app/id1457674501", "appleId": "1457674501"}, {"appName": "國泰證券 樹精靈", "org": "國泰綜合證券股份有限公司", "masVersion": "v3.3.46", "storeUrl": "https://apps.apple.com/tw/app/id1119050613", "appleId": "1119050613"}, {"appName": "是方i健康", "org": "是方電訊股份有限公司", "masVersion": "v2.6.7", "storeUrl": "https://apps.apple.com/tw/app/%E6%98%AF%E6%96%B9i%E5%81%A5%E5%BA%B7/id1468194483", "appleId": "1468194483"}, {"appName": "momo 購物", "org": "富邦媒體科技股份有限公司", "masVersion": "v2510.2.0", "storeUrl": "https://apps.apple.com/tw/app/id861796017", "appleId": "861796017"}, {"appName": "NTU myEMBA (iOS)", "org": "國立臺灣大學管理學院 EMBA", "masVersion": "v2.0.5(45)", "storeUrl": "https://apps.apple.com/us/app/ntu-myemba/id1194933409", "appleId": "1194933409"}, {"appName": "Health 健康+", "org": "遠傳電信股份有限公司", "masVersion": "v3.0.22", "storeUrl": "https://apps.apple.com/tw/app/health-%E5%81%A5%E5%BA%B7/id1484292482", "appleId": "1484292482"}, {"appName": "遠距診療(醫師版)", "org": "遠傳電信股份有限公司", "masVersion": "v2.7.15", "storeUrl": "https://apps.apple.com/tw/app/%E9%81%A0%E8%B7%9D%E8%A8%BA%E7%99%82-%E9%86%AB%E5%B8%AB%E7%89%88/id1502954681", "appleId": "1502954681"}, {"appName": "遠距醫療健康照護", "org": "遠傳電信股份有限公司系統整合分公司", "masVersion": "v1.0.3", "storeUrl": "", "appleId": ""}, {"appName": "露天市集", "org": "露天市集國際資訊股份有限公司", "masVersion": "v4.0.0", "storeUrl": "https://apps.apple.com/tw/app/%6E9%9C%B2%E5%A4%A9%E5%B8%82%E9%9B%86/id981799568", "appleId": "981799568"}, {"appName": "TaiwanPlus", "org": "財團法人公共電視文化事業基金會", "masVersion": "v1.0.62", "storeUrl": "https://apps.apple.com/tw/app/taiwanplus/id1561888712", "appleId": "1561888712"}, {"appName": "7-ELEVEN", "org": "統一資訊股份有限公司", "masVersion": "v5.60.1", "storeUrl": "https://apps.apple.com/tw/app/7-eleven/id403756560", "appleId": "403756560"}, {"appName": "有OPENPOINT真好", "org": "統一超商股份有限公司", "masVersion": "v5.63.0", "storeUrl": "https://apps.apple.com/tw/app/有openpoint真好/id1014238801", "appleId": "1014238801"}, {"appName": "110視訊報案", "org": "內政部警政署", "masVersion": "v1.1.17", "storeUrl": "https://itunes.apple.com/tw/app/id1172052836?mt=8", "appleId": "1172052836"}, {"appName": "小額債券", "org": "國泰綜合證券股份有限公司", "masVersion": "v2.1.1", "storeUrl": "https://apps.apple.com/tw/app/id1545287226", "appleId": "1545287226"}, {"appName": "大咖DACARD", "org": "永豐商業銀行股份有限公司", "masVersion": "v1.14.0", "storeUrl": "https://apps.apple.com/tw/app/id1593834954", "appleId": "1593834954"}, {"appName": "行動憑證", "org": "陽碩科技股份有限公司", "masVersion": "v1.0.3", "storeUrl": "", "appleId": ""}, {"appName": "EVERRICH昇恆昌", "org": "昇恒昌股份有限公司", "masVersion": "v2.06.02", "storeUrl": "https://apps.apple.com/tw/app/everrich%E6%98%87%E6%81%86%E6%98%8C/id6445842517?l=en-GB", "appleId": "6445842517"}, {"appName": "網詐通報查詢網", "org": "凌網全球科技股份有限公司", "masVersion": "v3.0.00", "storeUrl": "", "appleId": ""}, {"appName": "台中銀行視訊影音系統", "org": "台中商業銀行股份有限公司", "masVersion": "v1.8.0", "storeUrl": "", "appleId": ""}, {"appName": "馬祖國際藝術島", "org": "采義科技有限公司", "masVersion": "v1.0.3", "storeUrl": "https://apps.apple.com/gb/app/%E9%A6%AC%E7%A5%96%E5%9C%8B%E9%9A%9B%E8%97%9D%E8%A1%93%E5%B3%B6/id6749513074", "appleId": "6749513074"}, {"appName": "好投資", "org": "國泰綜合證券股份有限公司", "masVersion": "v1.4.11", "storeUrl": "https://apps.apple.com/tw/app/id1481949784", "appleId": "1481949784"}, {"appName": "新竹通", "org": "新竹市政府-新竹通", "masVersion": "v2.0.0", "storeUrl": "https://apps.apple.com/tw/app/%E6%96%B0%E7%AB%B9%E9%80%9A/id6739238077", "appleId": "6739238077"}, {"appName": "新竹市清運網", "org": "華夏科技股份有限公司", "masVersion": "v2.0.10", "storeUrl": "https://apps.apple.com/tw/app/%E6%96%B0%E7%AB%B9%E5%B8%82%E6%B8%85%E9%81%8B%E7%B6%B2/id888174962?platform-iphone", "appleId": "888174962"}, {"appName": "OETH OnPremise", "org": "偉康科技股份有限公司", "masVersion": "v2.4.1", "storeUrl": "https://apps.apple.com/us/app/oeth-onpremise/id6451398921", "appleId": "6451398921"}, {"appName": "台大出奇制腎", "org": "國立台灣大學醫學院附設醫院", "masVersion": "v2.0.0", "storeUrl": "https://apps.apple.com/tw/app/%E5%8F%B0%E5%A4%A7%E5%87%BA%E5%A5%87%E5%88%B6%E8%85%8E/id1537059952?l=en-GB", "appleId": "1537059952"}, {"appName": "富邦 AI PRO", "org": "富邦綜合證券股份有限公司", "masVersion": "v1.0.0.2509220918", "storeUrl": "", "appleId": ""}, {"appName": "元大Fast-ID", "org": "元大商業銀行股份有限公司", "masVersion": "v1.2.5", "storeUrl": "https://apps.apple.com/tw/app/%E5%85%83%E5%A4%A7-fast-id/id6450417654", "appleId": "6450417654"}, {"appName": "富邦Online", "org": "富邦綜合證券股份有限公司", "masVersion": "v4.36.1", "storeUrl": "https://apps.apple.com/tw/app/%E5%AF%8C%E9%82%A6online-%E8%82%A1%E5%B8%82%E8%A1%8C%E6%83%85-%E6%99%BA%E8%83%BD%E4%B8%8B%E5%96%AE-%E8%B2%A1%E7%B6%93%E8%B3%87%E8%A8%8A/id688133470", "appleId": "688133470"}, {"appName": "全盈+PAY", "org": "全盈支付金融科技股份有限公司", "masVersion": "v1.14.2", "storeUrl": "https://apps.apple.com/tw/app/全盈-pay/id6458691609", "appleId": "6458691609"}, {"appName": "農金行動銀行", "org": "全國農業金庫股份有限公司", "masVersion": "v1.0.39", "storeUrl": "https://apps.apple.com/tw/app/%E8%BE%B2%E9%87%91%E8%A1%8C%E5%8B%95%E9%8A%80%E8%A1%8C/id1593804089", "appleId": "1593804089"}, {"appName": "微碧智慧店面 POS APP - CP 值最高的餐飲系統", "org": "微碧愛普科技有限公司", "masVersion": "v3.14.4", "storeUrl": "https://apps.apple.com/tw/app/%E5%BE%AE%E7%A2%A7%E6%99%BA%E6%85%A7%E5%BA%97%E9%9D%A2-pos-app-cp-%E5%80%BC%E6%9C%80%E9%AB%98%E7%9A%84%E9%A4%90%E9%A3%B2%E7%B3%BB%E7%B5%B1/id891572062", "appleId": "891572062"}, {"appName": "高榮行動服務", "org": "創意島數位科技股份有限公司", "masVersion": "v2.06.52", "storeUrl": "", "appleId": ""}, {"appName": "港工作業管理智慧行動系統", "org": "坤眾科技股份有限公司", "masVersion": "v1.0", "storeUrl": "", "appleId": ""}, {"appName": "104 人才快找", "org": "一零四資訊科技股份有限公司", "masVersion": "v2.13.0", "storeUrl": "https://apps.apple.com/tw/app/104%E4%BA%BA%E6%89%8D%E5%BF%AB%E6%89%BE-%E4%BC%81%E6%A5%AD%E7%89%88/id648226656", "appleId": "648226656"}, {"appName": "104 工作快找", "org": "一零四資訊科技股份有限公司", "masVersion": "v3.23.2", "storeUrl": "https://apps.apple.com/tw/app/104%E5%B7%A5%E4%BD%9C%E5%BF%AB%E6%89%BE/id437817158", "appleId": "437817158"}, {"appName": "凱基銀行企業金融網", "org": "凱基商業銀行股份有限公司", "masVersion": "v1.25.1002", "storeUrl": "https://apps.apple.com/tw/app/%E5%87%B1%E5%9F%BA%E9%8A%80%E8%A1%8C%E4%BC%81%E6%A5%AD%E9%87%91%E8%9E%8D%E7%B6%B2/id6444308292", "appleId": "6444308292"}, {"appName": "iOcean", "org": "鴻圖股份有限公司", "masVersion": "v1.2.5", "storeUrl": "https://apps.apple.com/tw/app/iocean/id1574151238", "appleId": "1574151238"}, {"appName": "iLib Guider 尋書導引", "org": "鴻圖股份有限公司", "masVersion": "v3.3.6", "storeUrl": "https://apps.apple.com/tw/app/ilib-guider-尋書導引/id1343648818", "appleId": "1343648818"}, {"appName": "教育部臺灣台語輸入法", "org": "網際智慧股份有限公司", "masVersion": "v1.6.5", "storeUrl": "", "appleId": ""}, {"appName": "環保集點 GreenPoint (新版)", "org": "環境部", "masVersion": "v1.4.4", "storeUrl": "https://apps.apple.com/tw/app/環保集點-green-point/id1457639351", "appleId": "1457639351"}, {"appName": "長照司機", "org": "漢名科技股份有限公司", "masVersion": "v1.1.14", "storeUrl": "https://apps.apple.com/tw/app/桃園長照司機/id6746044675", "appleId": "6746044675"}, {"appName": "104 HR Max", "org": "一零四資訊科技股份有限公司", "masVersion": "v1.1.21", "storeUrl": "https://apps.apple.com/tw/app/104-hr-max/id1625824865", "appleId": "1625824865"}, {"appName": "104 企業大師", "org": "一零四資訊科技股份有限公司", "masVersion": "v2.3.19", "storeUrl": "https://apps.apple.com/tw/app/104企業大師-雲端人資平台/id1028954481", "appleId": "1028954481"}, {"appName": "SnoreAI", "org": "唯醫科技股份有限公司", "masVersion": "v1.2509.2601", "storeUrl": "", "appleId": ""}, {"appName": "聘僱移工小幫手", "org": "社團法人中華民國全國中小企業總會", "masVersion": "v2.4.2", "storeUrl": "https://apps.apple.com/tw/app/聘僱移工小幫手/id906895202", "appleId": "906895202"}, {"appName": "uniopen", "org": "統一資訊股份有限公司", "masVersion": "v1.2.2", "storeUrl": "https://apps.apple.com/tw/app/uniopen/id6742174824", "appleId": "6742174824"}, {"appName": "彰銀線上開戶", "org": "彰化銀行", "masVersion": "v1.1.8", "storeUrl": "", "appleId": ""}, {"appName": "兆豐身份認證", "org": "兆豐國際商業銀行", "masVersion": "v10.0.0", "storeUrl": "https://apps.apple.com/tw/app/%E5%85%86%E8%B1%90%E8%BA%AB%E5%88%86%E8%AA%8D%E8%AD%89/id1658961341", "appleId": "1658961341"}, {"appName": "Juiker", "org": "源思科技股份有限公司", "masVersion": "v5.1.1015", "storeUrl": "https://apps.apple.com/tw/app/juiker/id527138436", "appleId": "527138436"}, {"appName": "BookFast品牌服務預約專屬", "org": "新儀科技股份有限公司", "masVersion": "v3.13.11", "storeUrl": "https://apps.apple.com/us/app/bookfast-%E5%93%81%E7%89%8C%E6%9C%8D%E5%8B%99%E9%A0%90%E7%B4%84%E5%B1%95%E7%A4%BA/id1478098377?l=zh&ls=1", "appleId": "1478098377"}, {"appName": "Infans CareU", "org": "沛智生醫科技股份有限公司", "masVersion": "v1.5.7", "storeUrl": "", "appleId": ""}, {"appName": "微碧愛點餐 - 線上美食預訂", "org": "微碧愛普科技有限公司", "masVersion": "v5.3.34", "storeUrl": "https://apps.apple.com/tw/app/%E5%BE%AE%E7%A2%A7%E6%84%9B%E9%BB%9E%E9%A4%90-%E7%B7%9A%E4%B8%8A%E7%BE%8E%E9%A3%9F%E9%A0%90%E8%A8%82/id1295607154", "appleId": "1295607154"}, {"appName": "屏東校園通", "org": "全誼資訊股份有限公司", "masVersion": "v1.01.071", "storeUrl": "https://apps.apple.com/tw/app/id6747158939", "appleId": "6747158939"}, {"appName": "元大銀行", "org": "元大商業銀行股份有限公司", "masVersion": "v1.25.5", "storeUrl": "https://apps.apple.com/tw/app/id1173515038", "appleId": "1173515038"}, {"appName": "台大全心健康俱樂部", "org": "國立台灣大學醫學院附設醫院", "masVersion": "v1.1.8", "storeUrl": "https://apps.apple.com/tw/app/%E5%8F%B0%E5%A4%A7%E5%85%A8%E5%BF%83%E5%81%A5%E5%BA%B7%E4%BF%B1%E6%A8%82%E9%83%A8/id1468879325", "appleId": "1468879325"}, {"appName": "104高年級", "org": "一零四資訊科技股份有限公司", "masVersion": "v1.1.2", "storeUrl": "https://apps.apple.com/tw/app/104%E9%AB%98%E5%B9%B4%E7%B4%9A/id6740014484", "appleId": "6740014484"}, {"appName": "網詐通報查詢網", "org": "中華民國數位發展部", "masVersion": "v1.0.85(2)", "storeUrl": "", "appleId": ""}, {"appName": "新北市智慧道路管理中心管挖行動辦公室", "org": "新北市政府養護工程處", "masVersion": "v7.0.0", "storeUrl": "", "appleId": ""}, {"appName": "新光產險", "org": "新光產物保險股份有限公司", "masVersion": "v3.4", "storeUrl": "https://apps.apple.com/us/app/%E6%96%B0%E5%85%89%E7%94%A2%E9%9A%AAhd/id768028650", "appleId": "768028650"}, {"appName": "陽信行動網銀", "org": "陽信商業銀行股份有限公司", "masVersion": "v6.52", "storeUrl": "https://apps.apple.com/tw/app/id1491717407", "appleId": "1491717407"}, {"appName": "雲林縣垃圾清運資訊便民服務APP", "org": "雲林縣環境保護局", "masVersion": "v2.6", "storeUrl": "https://apps.apple.com/tw/app/%E9%9B%B2%E6%9E%97%E7%B8%A3%E5%9E%83%E5%9C%BE%E6%B8%85%E9%81%8B%E8%B3%87%E8%A8%8A%E4%BE%BF%E6%B0%91%E6%9C%8D%E5%8B%99app/id1662456538", "appleId": "1662456538"}, {"appName": "高雄市清潔資訊即時查詢", "org": "高雄市政府環境保護局", "masVersion": "v2.3", "storeUrl": "https://apps.apple.com/tw/app/%E9%AB%98%E9%9B%84%E5%B8%82%E6%B8%85%E6%BD%94%E8%B3%87%E8%A8%8A%E5%8D%B3%E6%99%82%E6%9F%A5%E8%A9%A2/id1557444283", "appleId": "1557444283"}, {"appName": "TIAC施工管理", "org": "桃園國際機場股份有限公司", "masVersion": "v1.7.14", "storeUrl": "https://apps.apple.com/tw/app/tiac%E6%96%BD%E5%B7%A5%E7%AE%A1%E7%90%86/id1425801423", "appleId": "1425801423"}, {"appName": "Pay4U 幫你付", "org": "和潤企業股份有限公司", "masVersion": "v1.0.5", "storeUrl": "https://apps.apple.com/tw/app/pay4u-幫你付/id6446575778", "appleId": "6446575778"}, {"appName": "friDay 影音", "org": "遠傳電信股份有限公司", "masVersion": "v2.3.104", "storeUrl": "", "appleId": ""}, {"appName": "HOT TNUA", "org": "國立臺北藝術大學", "masVersion": "v1.2.26", "storeUrl": "https://apps.apple.com/tw/app/hot-tnua/id1435436266L", "appleId": "1435436266"}, {"appName": "工研院外租用車行車記錄", "org": "工業技術研究院", "masVersion": "v1.0.1", "storeUrl": "https://apps.apple.com/tw/app/工研院外租用車行車紀錄-新版/id6720731078", "appleId": "6720731078"}, {"appName": "新北管線 AR", "org": "新北市政府養護工程處", "masVersion": "v3.0.0", "storeUrl": "", "appleId": ""}, {"appName": "宜蘭快樂e學院", "org": "全誼資訊股份有限公司", "masVersion": "v1.01.031", "storeUrl": "https://apps.apple.com/tw/app/id6474605360", "appleId": "6474605360"}, {"appName": "元大銀行鑽金收款通", "org": "元大商業銀行股份有限公司", "masVersion": "v2.3.0", "storeUrl": "https://apps.apple.com/tw/app/id1116007716", "appleId": "1116007716"}, {"appName": "中保無限加", "org": "中興保全科技股份有限公司", "masVersion": "v1.0.35", "storeUrl": "", "appleId": ""}, {"appName": "OETH", "org": "偉康科技股份有限公司", "masVersion": "v2.5.1", "storeUrl": "https://apps.apple.com/tw/app/oeth/id1597058287", "appleId": "1597058287"}, {"appName": "福邦證券股期移動網", "org": "三竹資訊股份有限公司", "masVersion": "v3.0.5.1", "storeUrl": "https://apps.apple.com/tw/app/福邦證券股期移動網/id1187147944?platform=iphone", "appleId": "1187147944"}, {"appName": "國立虎尾科技大學APP", "org": "國立虎尾科技大學", "masVersion": "v1.8.11", "storeUrl": "https://apps.apple.com/app/id1016776260", "appleId": "1016776260"}, {"appName": "我的健身工廠", "org": "群健科技股份有限公司", "masVersion": "v5.9.24", "storeUrl": "https://apps.apple.com/tw/app/我的健身工廠-my-fitness-factory/id1452984430", "appleId": "1452984430"}, {"appName": "中國信託行動e-Cash", "org": "中國信託商業銀行", "masVersion": "v1.16.0", "storeUrl": "https://apps.apple.com/cn/app/%E4%B8%AD%E5%9C%8B%E4%BF%A1%E8%A8%97%E8%A1%8C%E5%8B%95e-cash/id1601774443", "appleId": "1601774443"}, {"appName": "華南好神e櫃台", "org": "華南永昌綜合證券股份有限公司", "masVersion": "v2.1.0", "storeUrl": "https://apps.apple.com/tw/app/華南好神e櫃檯/id1404877345", "appleId": "1404877345"}, {"appName": "第一金投信 第e好基金", "org": "第一金證券投資信託股份有限公司", "masVersion": "v2.0.13", "storeUrl": "", "appleId": ""}, {"appName": "旅外安全指南Travel Safety Guidance", "org": "外交部領事事務局", "masVersion": "v4.5.0", "storeUrl": "https://apps.apple.com/tw/app/%E6%97%85%E5%A4%96%E5%AE%89%E5%85%A8%E6%8C%87%E5%8D%97travel-safety-guidance/id511243885", "appleId": "511243885"}, {"appName": "紅陽Pay", "org": "紅陽科技股份有限公司", "masVersion": "v4.0.1(1)", "storeUrl": "https://apps.apple.com/tw/app/id520734662", "appleId": "520734662"}, {"appName": "台大醫院行動服務", "org": "國立台灣大學醫學院附設醫院", "masVersion": "v20.1.5", "storeUrl": "https://apps.apple.com/tw/app/%E5%8F%B0%E5%A4%A7%E9%86%AB%E9%99%A2%E8%A1%8C%E5%8B%95%E6%9C%8D%E5%8B%99/id1259628045", "appleId": "1259628045"}, {"appName": "股市籌碼 K 線", "org": "全曜財經資訊股份有限公司", "masVersion": "v10.107.3", "storeUrl": "https://apps.apple.com/tw/app/id981360113", "appleId": "981360113"}, {"appName": "國泰證券", "org": "國泰綜合證券股份有限公司", "masVersion": "v3.6.72", "storeUrl": "https://apps.apple.com/tw/app/id1228503534", "appleId": "1228503534"}, {"appName": "遠雄人壽_保戶專區", "org": "遠雄人壽保險事業股份有限公司", "masVersion": "v2.7.93", "storeUrl": "https://apps.apple.com/tw/app/id986259629", "appleId": "986259629"}, {"appName": "新北市道路查報", "org": "新北市政府養護工程處", "masVersion": "v6.1.6", "storeUrl": "", "appleId": ""}, {"appName": "Fubon+ 台北富邦行動銀行", "org": "台北富邦商業銀行股份有限公司", "masVersion": "v1.1.9", "storeUrl": "https://apps.apple.com/tw/app/fubon-%E5%8F%B0%E5%8C%97%E5%AF%8C%E9%82%A6%E8%A1%8C%E5%8B%95%E9%8A%80%E8%A1%8C/id6479990131", "appleId": "6479990131"}, {"appName": "農漁行動企銀", "org": "農金資訊股份有限公司", "masVersion": "v1.0.7", "storeUrl": "https://apps.apple.com/tw/app/%E8%BE%B2%E6%BC%81%E8%A1%8C%E5%8B%95%E4%BC%81%E9%8A%80/id6443650819", "appleId": "6443650819"}, {"appName": "臺中榮總行動服務App", "org": "臺中榮民總醫院", "masVersion": "v2.6.0", "storeUrl": "", "appleId": ""}, {"appName": "富邦行動商務", "org": "台北富邦商業銀行股份有限公司", "masVersion": "v2.42003", "storeUrl": "https://itunes.apple.com/app/id1317715088", "appleId": "1317715088"}, {"appName": "iMuseum 臺灣", "org": "鴻圖股份有限公司", "masVersion": "v1.5.9", "storeUrl": "https://apps.apple.com/tw/app/imuseum臺灣/id1527203842", "appleId": "1527203842"}, {"appName": "臺灣科技大學圖書館", "org": "國立臺灣科技大學", "masVersion": "v1.14.7", "storeUrl": "https://apps.apple.com/tw/app/%E5%8F%B0%E7%81%A3%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8%E5%9C%96%E6%9B%B8%E9%A4%A8/id6444852934", "appleId": "6444852934"}, {"appName": "守護 BBCall", "org": "創準整合數位科技有限公司", "masVersion": "v3.0.0", "storeUrl": "https://apps.apple.com/tw/app/守護bbcall/id1271261432", "appleId": "1271261432"}, {"appName": "保誠行動APP", "org": "保誠人壽保險股份有限公司", "masVersion": "v2.5.33", "storeUrl": "", "appleId": ""}, {"appName": "i科博(icobo)", "org": "鴻圖股份有限公司", "masVersion": "v1.10.13", "storeUrl": "https://apps.apple.com/tw/app/i科博-icobo/id1354317375", "appleId": "1354317375"}, {"appName": "森遊阿里山 Alipedia", "org": "鴻圖股份有限公司", "masVersion": "v1.3.3", "storeUrl": "https://apps.apple.com/tw/app/森遊阿里山alipedia/id1491273055", "appleId": "1491273055"}, {"appName": "群益投信CapitalFund", "org": "群益證券投資信託股份有限公司", "masVersion": "v3.0.4", "storeUrl": "https://apps.apple.com/tw/app/id881070708", "appleId": "881070708"}, {"appName": "SOGO/Garden City", "org": "太平洋崇光百貨股份有限公司", "masVersion": "v3.11.26", "storeUrl": "https://apps.apple.com/tw/app/sogo-garden-city/id932268960", "appleId": "932268960"}, {"appName": "保單服務", "org": "台灣人壽保險股份有限公司", "masVersion": "v1.1.25.0213.1", "storeUrl": "", "appleId": ""}, {"appName": "GoShare - 移動共享服務", "org": "睿能數位服務股份有限公司", "masVersion": "v2.20", "storeUrl": "", "appleId": ""}, {"appName": "55688 台灣大車隊", "org": "台灣智慧生活網股份有限公司", "masVersion": "v9.28.0", "storeUrl": "https://apps.apple.com/tw/app/55688-台灣大車隊/id579255069", "appleId": "579255069"}, {"appName": "Pay4U 商家", "org": "和潤企業股份有限公司", "masVersion": "v2.0.6", "storeUrl": "https://apps.apple.com/tw/app/pay4u商家/id6504397391?l=en-GB", "appleId": "6504397391"}, {"appName": "陽信行動網銀", "org": "陽信商業銀行股份有限公司", "masVersion": "v6.25", "storeUrl": "https://apps.apple.com/tw/app/id1491717407", "appleId": "1491717407"}, {"appName": "陽信行動企網", "org": "陽信商業銀行股份有限公司", "masVersion": "v1.09", "storeUrl": "https://apps.apple.com/tw/app/id1569565837", "appleId": "1569565837"}, {"appName": "華南金融Fast-ID", "org": "華南商業銀行", "masVersion": "v1.0.0", "storeUrl": "", "appleId": ""}, {"appName": "街口店家管理", "org": "街口金融科技股份有限公司", "masVersion": "v6.17.1", "storeUrl": "https://apps.apple.com/tw/app/id1081379320", "appleId": "1081379320"}, {"appName": "兆豐投信", "org": "兆豐國際證券投資信託股份有限公司", "masVersion": "v1.4", "storeUrl": "https://apps.apple.com/tw/app/id1664710770", "appleId": "1664710770"}, {"appName": "臺東e校園", "org": "全誼資訊股份有限公司", "masVersion": "v1.01.031", "storeUrl": "https://apps.apple.com/tw/app/id6736608818", "appleId": "6736608818"}, {"appName": "Qubeo", "org": "良琦科技股份有限公司", "masVersion": "v1.1", "storeUrl": "", "appleId": ""}, {"appName": "博客來", "org": "博客來數位科技股份有限公司", "masVersion": "v9.37.44", "storeUrl": "https://apps.apple.com/tw/app/id402360618", "appleId": "402360618"}, {"appName": "博客來電子書", "org": "博客來數位科技股份有限公司", "masVersion": "v2.2.2", "storeUrl": "https://apps.apple.com/tw/app/id1090804883", "appleId": "1090804883"}, {"appName": "河濱公園保全及施工管理系統", "org": "新北市政府高灘地工程管理處", "masVersion": "V2.0.3", "storeUrl": "", "appleId": ""}, {"appName": "行動企業家", "org": "中國信託商業銀行", "masVersion": "v2.1.69", "storeUrl": "https://apps.apple.com/tw/app/%E4%B8%AD%E4%BF%A1%E8%A1%8C%E5%8B%95%E4%BC%81%E6%A5%AD%E5%AE%B6/id1118299749", "appleId": "1118299749"}, {"appName": "群益CTA", "org": "群益金鼎證券", "masVersion": "v3.118.3", "storeUrl": "https://apps.apple.com/tw/app/id6475798333", "appleId": "6475798333"}, {"appName": "科技防災", "org": "頂石雲端股份有限公司", "masVersion": "v1.2.1", "storeUrl": "https://apps.apple.com/tw/app/%E7%A7%91%E6%8A%80%E9%98%B2%E7%81%BD/id1599850539", "appleId": "1599850539"}, {"appName": "中國信託行動iTrust", "org": "中國信託商業銀行", "masVersion": "v1.0.7", "storeUrl": "https://apps.apple.com/tw/app/%E4%B8%AD%E5%9C%8B%E4%BF%A1%E8%A8%97%E8%A1%8C%E5%8B%95itrust/id6456263946", "appleId": "6456263946"}, {"appName": "LINE Pay - 支付體驗 煥然一新", "org": "連加電子支付股份有限公司", "masVersion": "v4.7.0", "storeUrl": "https://apps.apple.com/tw/app/line-pay-支付體驗-煥然一新/id1563230455", "appleId": "1563230455"}, {"appName": "元大基金先生", "org": "元大證券投資信託股份有限公司", "masVersion": "v1.23.0", "storeUrl": "https://apps.apple.com/tw/app/元大基金先生/id1581695823", "appleId": "1581695823"}, {"appName": "AI運動助理", "org": "康得漢股份有限公司", "masVersion": "v1.3", "storeUrl": "", "appleId": ""}, {"appName": "華南e指沖", "org": "華南永昌綜合證券股份有限公司", "masVersion": "v1.16.0", "storeUrl": "https://apps.apple.com/tw/app/華南e指沖/id6469095445", "appleId": "6469095445"}, {"appName": "門市食安管理平台", "org": "統一資訊股份有限公司", "masVersion": "v1.0.0", "storeUrl": "", "appleId": ""}, {"appName": "華碩雲端儲存雲(共契)", "org": "華碩雲端股份有限公司", "masVersion": "v3.17.0", "storeUrl": "", "appleId": ""}, {"appName": "ASUS OmniStor", "org": "華碩雲端股份有限公司", "masVersion": "v3.17.0", "storeUrl": "", "appleId": ""}, {"appName": "國考資訊", "org": "考選部", "masVersion": "v1.0.28", "storeUrl": "https://apps.apple.com/tw/app/id1370764637", "appleId": "1370764637"}, {"appName": "臺灣職安卡", "org": "勞動部職業安全衛生署", "masVersion": "v2.4.10", "storeUrl": "https://apps.apple.com/tw/app/臺灣職安卡/id1473217137", "appleId": "1473217137"}, {"appName": "CUBC Merchant", "org": "昕力資訊股份有限公司", "masVersion": "v1.0.0", "storeUrl": "", "appleId": ""}, {"appName": "NCCCMAS行動身份識別", "org": "聯合信用卡處理中心", "masVersion": "v1.1.1", "storeUrl": "https://apps.apple.com/us/app/ncccmas行動身份識別/id1616121210", "appleId": "1616121210"}, {"appName": "ANZ Digital Key", "org": "澳商澳盛銀行集團股份有限公司台北分行", "masVersion": "v24.2", "storeUrl": "https://apps.apple.com/tw/app/anz-digital-key/id1352218608", "appleId": "1352218608"}, {"appName": "FIDO", "org": "富邦金融控股股份有限公司", "masVersion": "v1.7.3", "storeUrl": "", "appleId": ""}, {"appName": "富邦APPSTORE", "org": "富邦金融控股股份有限公司", "masVersion": "v4.0.3", "storeUrl": "", "appleId": ""}, {"appName": "富邦人小幫手", "org": "富邦金融控股股份有限公司", "masVersion": "v4.8.3.0", "storeUrl": "", "appleId": ""}, {"appName": "野村 My 基金", "org": "野村證券投資信託股份有限公司", "masVersion": "v1.0.0", "storeUrl": "", "appleId": ""}, {"appName": "嘉e智慧校園", "org": "新誼資訊股份有限公司", "masVersion": "v1.00.000", "storeUrl": "https://apps.apple.com/tw/app/id6746784994?l=en-GB", "appleId": "6746784994"}, {"appName": "Straight2Bank", "org": "渣打國際商業銀行股份有限公司", "masVersion": "v5.14.2", "storeUrl": "https://apps.apple.com/tw/app/straight2bank/id1169270682", "appleId": "1169270682"}, {"appName": "永豐銀行寰宇金融+", "org": "永豐商業銀行股份有限公司", "masVersion": "v2.6.0", "storeUrl": "https://apps.apple.com/tw/app/id1591362460", "appleId": "1591362460"}, {"appName": "雄獅旅遊-機票、訂房、團體旅遊專屬優惠", "org": "雄獅資訊股份有限公司", "masVersion": "v1.48.0", "storeUrl": "https://apps.apple.com/tw/app/雄獅旅遊-機票-訂房-團體旅遊專屬優惠/id1462125487", "appleId": "1462125487"}, {"appName": "BoviLive Patrol", "org": "博遠智能科技股份有限公司", "masVersion": "v6.1", "storeUrl": "", "appleId": ""}, {"appName": "Üny", "org": "財團法人聯合信用卡處理中心", "masVersion": "v1.0.0", "storeUrl": "", "appleId": ""}, {"appName": "LINE Pay - 支付體驗 煥然一新", "org": "連加網路商業股份有限公司", "masVersion": "v4.6.0", "storeUrl": "https://apps.apple.com/tw/app/line-pay-%E6%94%AF%E4%BB%98%E9%AB%94%E9%A9%97-%E7%85%A5%E7%84%B6%E4%B8%80%E6%96%B0/id1563230455", "appleId": "1563230455"}, {"appName": "家樂福 Carrefour TW", "org": "家福股份有限公司", "masVersion": "v4.32.0", "storeUrl": "https://apps.apple.com/tw/app/%E5%AE%B6%E6%A8%82%E7%A6%8F-carrefour-tw/id1142519034", "appleId": "1142519034"}, {"appName": "TW投資人行動網", "org": "臺灣網路認證股份有限公司", "masVersion": "v2.9.7", "storeUrl": "https://apps.apple.com/tw/app/tw投資人行動網/id971043141", "appleId": "971043141"}, {"appName": "IEK產業情報網", "org": "財團法人工業技術研究院", "masVersion": "v1.0.11", "storeUrl": "https://apps.apple.com/us/app/iek-consulting-%E7%94%A2%E7%B6%93%E6%96%B0%E8%81%9E-%E5%85%A8%E7%90%83%E8%B6%A8%E5%8B%A2-%E7%AD%96%E7%95%A5%E9%A1%A7%E5%95%8F/id6475925687", "appleId": "6475925687"}, {"appName": "中央氣象署 Q-劇烈天氣監測系統 QPESUMS", "org": "交通部中央氣象署", "masVersion": "v3.8", "storeUrl": "https://apps.apple.com/tw/app/id1129617978", "appleId": "1129617978"}, {"appName": "台塑石油商務卡", "org": "台塑石化股份有限公司(油品部汽柴油營業處)", "masVersion": "v1.6.8", "storeUrl": "https://play.google.com/store/apps/details?id=com.fpcc.formosaBusinessCard.release", "appleId": ""}, {"appName": "三總北投分院", "org": "國防醫學大學三軍總醫院北投分院", "masVersion": "v1.7", "storeUrl": "https://apps.apple.com/tw/app/三總北投分院/id1640403560", "appleId": "1640403560"}, {"appName": "中信行動刷卡", "org": "中國信託商業銀行", "masVersion": "v2.1.7", "storeUrl": "https://apps.apple.com/tw/app/%E4%B8%AD%E4%BF%A1%E8%A1%8C%E5%8B%95%E5%88%B7%E5%8D%A1/id925656147", "appleId": "925656147"}, {"appName": "臺大圖書館", "org": "國立臺灣大學圖書館", "masVersion": "v3.0.23", "storeUrl": "https://apps.apple.com/tw/app/臺大圖書館/id1116913982", "appleId": "1116913982"}, {"appName": "永豐行動銀行", "org": "永豐商業銀行股份有限公司", "masVersion": "v3.40.1", "storeUrl": "https://apps.apple.com/tw/app/id393497156", "appleId": "393497156"}, {"appName": "DAWHO", "org": "永豐商業銀行股份有限公司", "masVersion": "v1.23.0", "storeUrl": "https://apps.apple.com/tw/app/dawho/id1494273814", "appleId": "1494273814"}, {"appName": "王道銀行O-Bank", "org": "王道商業銀行股份有限公司", "masVersion": "v2.9.039", "storeUrl": "https://apps.apple.com/tw/app/id1183668635", "appleId": "1183668635"}, {"appName": "易遊網 - 機票、訂房及旅遊專屬優惠", "org": "易遊網股份有限公司", "masVersion": "v7.4.5", "storeUrl": "", "appleId": ""}, {"appName": "第一產物保險", "org": "第一產物保險股份有限公司", "masVersion": "v1.8.7", "storeUrl": "https://apps.apple.com/tw/app/id1576315755", "appleId": "1576315755"}, {"appName": "Qcash-Speed transfer", "org": "奎爾特國際企業股份有限公司", "masVersion": "v1.0.0", "storeUrl": "", "appleId": ""}, {"appName": "勤美生活", "org": "勤美股份有限公司", "masVersion": "v1.0.0.93", "storeUrl": "https://apps.apple.com/tw/app/%E6%99%B4%E5%A4%A9%E5%8D%A1/id1300690336", "appleId": "1300690336"}, {"appName": "永豐金證券「永豐金愛利得HD」", "org": "永豐金證券股份有限公司", "masVersion": "v2.0.19.8", "storeUrl": "https://apps.apple.com/tr/app/id391421176", "appleId": "391421176"}, {"appName": "永豐金證券「永豐金愛利得」", "org": "永豐金證券股份有限公司", "masVersion": "v2.0.19.8", "storeUrl": "https://apps.apple.com/tr/app/id345028622", "appleId": "345028622"}, {"appName": "野村 My 基金", "org": "野村證券投資信託股份有限公司", "masVersion": "v0.1.0", "storeUrl": "", "appleId": ""}, {"appName": "臺北榮總行動就醫服務", "org": "臺北榮民總醫院", "masVersion": "v6.1.7", "storeUrl": "https://apps.apple.com/tw/app/臺北榮總行動就醫服務/id1248270462", "appleId": "1248270462"}, {"appName": "桃園道管即時影像系統", "org": "松華國際股份有限公司", "masVersion": "v1.3.3", "storeUrl": "https://apps.apple.com/tw/app/%E6%A1%83%E5%9C%92%E9", "appleId": ""}, {"appName": "@Mail2000", "org": "網擎資訊軟體股份有限公司", "masVersion": "v2.5.54", "storeUrl": "", "appleId": ""}, {"appName": "easy by Bank SinoPac", "org": "永豐商業銀行股份有限公司", "masVersion": "v1.8.1", "storeUrl": "https://apps.apple.com/tw/app/easy-by-banksinopac/id1541109427", "appleId": "1541109427"}, {"appName": "星展環星匯", "org": "星展(台灣)商業銀行有限公司", "masVersion": "v1.0.3", "storeUrl": "https://apps.apple.com/us/app/globesend-by-dbs/id6745822713", "appleId": "6745822713"}, {"appName": "輔人科技", "org": "輔人科技股份有限公司", "masVersion": "v2.3.1", "storeUrl": "", "appleId": ""}, {"appName": "DrivePro Body", "org": "創見資訊股份有限公司", "masVersion": "v4.36", "storeUrl": "https://apps.apple.com/tw/app/drivepro-body/id1119462720", "appleId": "1119462720"}, {"appName": "桃園市市民卡", "org": "桃園市政府智慧城鄉發展委員會", "masVersion": "v5.7", "storeUrl": "https://apps.apple.com/tw/app/%E6%A1%83%E5%9C%92%E5%B8%82%E5%B8%82%E6%B0%91%E5%8D%A1/id956114150", "appleId": "956114150"}, {"appName": "台電行動平台", "org": "皓展資訊股份有限公司", "masVersion": "v1.3.10", "storeUrl": "", "appleId": ""}, {"appName": "中華民國工商建設研究會", "org": "中華民國工商建設研究會", "masVersion": "V1.3.3", "storeUrl": "", "appleId": ""}, {"appName": "TWCA 電子保單瀏覽器", "org": "臺灣網路認證股份有限公司", "masVersion": "v1.5.16", "storeUrl": "", "appleId": ""}, {"appName": "MyMoji", "org": "台灣大哥大股份有限公司", "masVersion": "v1.11.2", "storeUrl": "https://apps.apple.com/us/app/mymoji/id1558996892", "appleId": "1558996892"}, {"appName": "客家電視台", "org": "數位因子網路科技公司", "masVersion": "v1.6.1", "storeUrl": "https://apps.apple.com/us/app/%E5%AE%A2%E5%AE%B6%E9%9B%BB%E8%A6%96%E5%8F%B0/id1574129092", "appleId": "1574129092"}, {"appName": "三信行動 Plus", "org": "三信商業銀行", "masVersion": "v2.0.250519", "storeUrl": "https://apps.apple.com/tw/app/%E4%B8%89%E4%BF%A1%E5%95%86%E9%8A%80%E4%B8%89%E4%BF%A1%E8%A1%8C%E5%8B%95-plus/id985905649", "appleId": "985905649"}, {"appName": "桃園市智慧健康管家", "org": "桃園市政府衛生局", "masVersion": "v1.0.6", "storeUrl": "", "appleId": ""}, {"appName": "國泰人壽", "org": "國泰人壽保險股份有限公司", "masVersion": "v6.3.0", "storeUrl": "https://apps.apple.com/tw/app/%E5%9C%8B%E6%B3%B0%E4%BA%BA%E5%A3%BD/id432046643", "appleId": "432046643"}, {"appName": "foodomo", "org": "專聯科技股份有限公司", "masVersion": "v8.6.0", "storeUrl": "https://apps.apple.com/tw/app/id1106718932", "appleId": "1106718932"}, {"appName": "農金企業網銀APP", "org": "全國農業金庫股份有限公司", "masVersion": "v1.0.13", "storeUrl": "https://apps.apple.com/tw/app/%E8%BE%B2%E9%87%91%E4%BC%81%E6%A5%AD%E7%B6%B2%E9%8A%80/id1624870798", "appleId": "1624870798"}, {"appName": "反詐戰警", "org": "台灣大哥大股份有限公司", "masVersion": "v2.5.2", "storeUrl": "https://apps.apple.com/tw/app/反詐戰警/id6450108722", "appleId": "6450108722"}, {"appName": "北市警政", "org": "坤侑科技股份有限公司", "masVersion": "v9.0", "storeUrl": "https://apps.apple.com/tw/app/%E5%8C%97%E5%B8%82%E8%AD%A6%E6%94%BF/id598191163?l=en-GB", "appleId": "598191163"}, {"appName": "ONE TAITRA", "org": "財團法人中華民國對外貿易發展協會", "masVersion": "v3.0.1", "storeUrl": "https://apps.apple.com/tw/app/one-taitra/id1439153494", "appleId": "1439153494"}, {"appName": "和潤輕鬆付", "org": "和潤企業股份有限公司", "masVersion": "v2.1.27", "storeUrl": "https://apps.apple.com/tw/app/%E5%92%8C%E6%BD%A4%E8%BC%95%E9%AC%86%E4%BB%98/id1490549648", "appleId": "1490549648"}, {"appName": "阿佩支付", "org": "關貿網路股份有限公司", "masVersion": "v2.20", "storeUrl": "https://apps.apple.com/tw/app/%E9%98%BF%E4%BD%A9%E6%94%AF%E4%BB%98/id1452426070", "appleId": "1452426070"}, {"appName": "WaCare", "org": "吉樂健康資訊科技股份有限公司", "masVersion": "v1.15.12", "storeUrl": "https://apps.apple.com/tw/app/wacare-健康照護社群-專家諮詢互動平台/id1476152634", "appleId": "1476152634"}, {"appName": "銀髮族健康樂活便民服務", "org": "兆迪聯智科技有限公司", "masVersion": "v1.0.0", "storeUrl": "", "appleId": ""}, {"appName": "POYA 寶雅", "org": "九易宇軒股份有限公司", "masVersion": "v25.6.0", "storeUrl": "https://apps.apple.com/tw/app/poya寶雅/id907010134", "appleId": "907010134"}, {"appName": "理財e管家", "org": "國票綜合證券股份有限公司", "masVersion": "v1.1.73", "storeUrl": "https://apps.apple.com/tw/app/理財e管家/id1156779323", "appleId": "1156779323"}, {"appName": "foodomo store", "org": "專聯科技股份有限公司", "masVersion": "v8.4.0", "storeUrl": "https://apps.apple.com/tw/app/id1106718937", "appleId": "1106718937"}, {"appName": "臺中交通網", "org": "天眼衛星科技股份有限公司", "masVersion": "v2.4.5", "storeUrl": "https://apps.apple.com/tw/app/臺中交通網/id1172666738", "appleId": "1172666738"}, {"appName": "國票任我贏", "org": "國票綜合證券股份有限公司", "masVersion": "v7.0.0", "storeUrl": "https://apps.apple.com/us/app/國票任我贏/id1663109947", "appleId": "1663109947"}, {"appName": "大玩台中", "org": "千享國際企業股份有限公司", "masVersion": "v3.2.10(2)", "storeUrl": "", "appleId": ""}, {"appName": "享健康", "org": "先進醫資股份有限公司", "masVersion": "v2.8.0", "storeUrl": "", "appleId": ""}, {"appName": "車麻吉 - 行車付款快速通", "org": "麻吉行得通股份有限公司", "masVersion": "v10.26.1", "storeUrl": "https://apps.apple.com/tw/app/%E8%BB%8A%E9%BA%BB%E5%90%89/id1332581201", "appleId": "1332581201"}, {"appName": "臺灣國際專業展", "org": "財團法人中華民國對外貿易發展協會", "masVersion": "v6.0.14", "storeUrl": "https://apps.apple.com/tw/app/id1471927767", "appleId": "1471927767"}, {"appName": "Duo Mobile", "org": "台灣思科系統股份有限公司", "masVersion": "v4.86.0", "storeUrl": "https://apps.apple.com/tw/app/duo-mobile/id422663827", "appleId": "422663827"}, {"appName": "消防防災E點通", "org": "內政部消防署", "masVersion": "v2.6.9", "storeUrl": "https://apps.apple.com/tw/app/%E6%B6%88%E9%98%B2%E9%98%B2%E7%81%BDe%E9%BB%9E%E9%80%9A/id1500403641", "appleId": "1500403641"}, {"appName": "TAITRA Authenticator APP", "org": "財團法人中華民國對外貿易發展協會", "masVersion": "v1.2.1", "storeUrl": "https://apps.apple.com/tw/app/taitra-authenticator-app/id6444253535", "appleId": "6444253535"}, {"appName": "AI好齡活", "org": "加拿大商諾生莉迪亞智能科技股份有限公司", "masVersion": "v3.4.0", "storeUrl": "", "appleId": ""}, {"appName": "三竹股市", "org": "三竹資訊股份有限公司", "masVersion": "v3.16.74.2", "storeUrl": "https://apps.apple.com/tw/app/%E4%B8%89%E7%AB%B9%E8%82%A1%E5%B8%82-%E5%8F%B0%E8%82%A1%E5%A0%B1%E5%83%B9%E8%88%87%E8%82%A1%E7%A5%A8%E9%81%B8%E8%82%A1%E5%B7%A5%E5%85%B7/id352743563?platform=iphone", "appleId": "352743563"}, {"appName": "桃園寬頻巡查", "org": "坤眾科技股份有限公司", "masVersion": "v14.0325Z", "storeUrl": "", "appleId": ""}, {"appName": "amor HealthKeeper", "org": "麗臺生醫股份有限公司", "masVersion": "v03.06.082", "storeUrl": "", "appleId": ""}, {"appName": "掌上收", "org": "上海商業儲蓄銀行股份有限公司", "masVersion": "V1.0.0", "storeUrl": "", "appleId": ""}, {"appName": "桃園市政府公務雲", "org": "桃園市政府智慧城鄉發展委員會", "masVersion": "v1.49", "storeUrl": "", "appleId": ""}, {"appName": "日進斗金", "org": "三竹資訊股份有限公司", "masVersion": "v3.0.0.11", "storeUrl": "https://apps.apple.com/tw/app/日進斗金/id459979910", "appleId": "459979910"}, {"appName": "全盈店家管理", "org": "全盈支付金融科技股份有限公司", "masVersion": "v1.0.0", "storeUrl": "", "appleId": ""}, {"appName": "台灣Pay收款(商家版)_Stag", "org": "臺灣行動支付股份有限公司", "masVersion": "v1.8.1(3)", "storeUrl": "https://apps.apple.com/tw/app/id1276068375", "appleId": "1276068375"}, {"appName": "台灣行動支付_UAT", "org": "臺灣行動支付股份有限公司", "masVersion": "v2.1.591(5)", "storeUrl": "https://apps.apple.com/tw/app/id1375232040", "appleId": "1375232040"}, {"appName": "校園馬優 Learn", "org": "全誼資訊股份有限公司", "masVersion": "v1.01.031", "storeUrl": "https://apps.apple.com/tw/app/id6499576874", "appleId": "6499576874"}, {"appName": "【富貴角6號】sk88新光證券", "org": "新光證券股份有限公司", "masVersion": "v2.5.10", "storeUrl": "", "appleId": ""}, {"appName": "icash Pay", "org": "愛金卡股份有限公司", "masVersion": "v3.0.6", "storeUrl": "https://apps.apple.com/tw/app/icash-pay/id1515213210", "appleId": "1515213210"}, {"appName": "全民健保行動快易通 | 健康存摺", "org": "資拓宏宇國際股份有限公司", "masVersion": "v3.1.6", "storeUrl": "https://apps.apple.com/tw/app/全民健保行動快易通-健康存摺/id578186283", "appleId": "578186283"}, {"appName": "基富通證券", "org": "基富通證券股份有限公司", "masVersion": "v1.00.011", "storeUrl": "https://apps.apple.com/tw/app/基富通證券/id1659627613", "appleId": "1659627613"}, {"appName": "嘉義市環保即時通", "org": "嘉義市政府環境保護局", "masVersion": "v2.47", "storeUrl": "https://apps.apple.com/tw/app/id1287928676", "appleId": "1287928676"}, {"appName": "文化資產導覽", "org": "采義科技有限公司", "masVersion": "v4.1.18", "storeUrl": "https://apps.apple.com/tw/app/%E6%96%87%E5%8C%96%E8%B3%87%E7%94%A2%E5%B0%8E%E8%A6%BD/id991822465", "appleId": "991822465"}, {"appName": "監理服務", "org": "交通部公路局", "masVersion": "v2.2.1", "storeUrl": "https://apps.apple.com/tw/app/%E7%9B%A3%E7%90%86%E6%9C%8D%E5%8B%99/id933737788", "appleId": "933737788"}, {"appName": "NIAS意願回條掃描工具", "org": "奧啓迪科技股份有限公司", "masVersion": "v1.4.0", "storeUrl": "https://apps.apple.com/tw/app/id1539381745", "appleId": "1539381745"}, {"appName": "XQ 全球贏家", "org": "嘉實資訊股份有限公司", "masVersion": "v4.8.64", "storeUrl": "https://itunes.apple.com/app/id775687957", "appleId": "775687957"}, {"appName": "Larzio", "org": "麥司奇科技股份有限公司", "masVersion": "v1.5.0", "storeUrl": "", "appleId": ""}, {"appName": "雪霸入園", "org": "內政部國家公園署雪霸國家公園管理處", "masVersion": "v1.84", "storeUrl": "https://apps.apple.com/tw/app/雪霸入園/id1311121010", "appleId": "1311121010"}, {"appName": "元大銀行鑽金商務+", "org": "元大商業銀行股份有限公司", "masVersion": "v1.5.0", "storeUrl": "", "appleId": ""}, {"appName": "元大銀行 鑽金+", "org": "元大商業銀行", "masVersion": "v3.0.0", "storeUrl": "", "appleId": ""}, {"appName": "臺中垃圾清運大車隊", "org": "臺中市政府環境保護局", "masVersion": "v2.53", "storeUrl": "https://apps.apple.com/tw/app/id935569593", "appleId": "935569593"}, {"appName": "IDExpert", "org": "全景軟體股份有限公司", "masVersion": "v2.8.14", "storeUrl": "", "appleId": ""}, {"appName": "仙怪歷險記", "org": "鉅奇數位科技股份有限公司", "masVersion": "v1.2.19", "storeUrl": "https://apps.apple.com/tw/app/仙怪歷險記/id1348130173", "appleId": "1348130173"}, {"appName": "犇亞estockking", "org": "犇亞證券股份有限公司", "masVersion": "v2.0.6", "storeUrl": "https://apps.apple.com/app/id895380355", "appleId": "895380355"}, {"appName": "Connexis Cash Mobile", "org": "法商法國巴黎銀行股份有限公司", "masVersion": "v3.8.6", "storeUrl": "https://apps.apple.com/tw/app/connexis-cashmobile/id1053068521", "appleId": "1053068521"}, {"appName": "BNP Paribas Global Markets", "org": "法商法國巴黎銀行股份有限公司", "masVersion": "v2.5.1", "storeUrl": "https://apps.apple.com/us/app/bnp-paribas-globalmarkets/id1607279508", "appleId": "1607279508"}, {"appName": "MGTT", "org": "美家人力資源股份有限公司", "masVersion": "v2.1.1", "storeUrl": "https://apps.apple.com/tw/app/mgtt/id1672529361", "appleId": "1672529361"}, {"appName": "Jubo智慧量測2.0", "org": "智齡科技股份有限公司", "masVersion": "v1.8.15", "storeUrl": "https://apps.apple.com/tw/app/jubo智慧量測2-0/id1557921084?l=en-GB", "appleId": "1557921084"}, {"appName": "雲林智慧校園親師生平台", "org": "全誼資訊股份有限公司", "masVersion": "v1.01.210", "storeUrl": "https://apps.apple.com/tw/app/id1554051196", "appleId": "1554051196"}, {"appName": "三總便民幫手", "org": "三軍總醫院附設民眾診療服務處", "masVersion": "v6.01", "storeUrl": "", "appleId": ""}, {"appName": "玉山證券「A+行動下單」", "org": "玉山綜合證券股份有限公司", "masVersion": "v2.2.3.0", "storeUrl": "https://apps.apple.com/tw/app/%E7%8E%89%E5%B1%B1%E8%AD%89%E5%88%B8-a-%E8%A1%8C%E5%8B%95%E4%B8%8B%E5%96%AE/id354956600", "appleId": "354956600"}, {"appName": "玉山證券「A+行動下單」for iPad", "org": "玉山綜合證券股份有限公司", "masVersion": "v2.2.3.0", "storeUrl": "https://apps.apple.com/tw/app/%E7%8E%89%E5%B1%B1%E8%AD%89%E5%88%B8-a-%E8%A1%8C%E5%8B%95%E4%B8%8B%E5%96%AE-for-ipad/id394017542", "appleId": "394017542"}, {"appName": "文化幣", "org": "關貿網路股份有限公司", "masVersion": "v1.2.1", "storeUrl": "https://apps.apple.com/tw/app/%E6%96%87%E5%8C%96%E5%B9%A3/id6448727222", "appleId": "6448727222"}, {"appName": "安泰行動銀行", "org": "安泰商業銀行股份有限公司", "masVersion": "v5.0.0", "storeUrl": "", "appleId": ""}, {"appName": "marq+", "org": "宇萌數位科技股份有限公司", "masVersion": "v2025051912", "storeUrl": "https://apps.apple.com/tw/app/marq/id681758165", "appleId": "681758165"}, {"appName": "竹縣e999", "org": "創鈺國際科技股份有限公司", "masVersion": "v1.7", "storeUrl": "https://apps.apple.com/tw/app/%E7%AB%B9%E7%B8%A3e999/id1545172473", "appleId": "1545172473"}, {"appName": "訊聯x創源", "org": "訊聯基因數位股份有限公司", "masVersion": "v9.11.0", "storeUrl": "", "appleId": ""}, {"appName": "EVOX – 雲端企業電話系統（手機版）", "org": "易得雲端股份有限公司", "masVersion": "v3.28.9", "storeUrl": "", "appleId": ""}, {"appName": "iBus_公路客運 APP", "org": "交通部公路局", "masVersion": "v2.6.3", "storeUrl": "https://apps.apple.com/tw/app/ibus-%E5%85%AC%E8%B7%AF%E5%AE%A2%E9%81%8B/id705700740", "appleId": "705700740"}, {"appName": "南農行動銀行", "org": "財團法人農漁會南區資訊中心", "masVersion": "v1.1.7", "storeUrl": "https://apps.apple.com/tw/app/%E5%8D%97%E8%BE%B2%E8%A1%8C%E5%8B%95%E9%8A%80%E8%A1%8C/id6443442215", "appleId": "6443442215"}, {"appName": "臺中市立圖書館", "org": "凌網資訊股份有限公司", "masVersion": "v2.0.0", "storeUrl": "", "appleId": ""}, {"appName": "中央公園導覽", "org": "臺中市養護工程處", "masVersion": "v4.4", "storeUrl": "https://apps.apple.com/tw/app/%E4%B8%AD%E5%A4%AE%E5%85%AC%E5%9C%92%E5%B0%8E%E8%A6%BD/id1604696019", "appleId": "1604696019"}, {"appName": "e-Bill全國繳費網", "org": "財金資訊股份有限公司", "masVersion": "v4.1", "storeUrl": "https://apps.apple.com/tw/app/e-bill%E5%85%A8%E5%9C%8B%E7%B9%B3%E8%B2%BB%E7%B6%B2/id638066013", "appleId": "638066013"}, {"appName": "Hamibook", "org": "春水堂科技娛樂股份有限公司", "masVersion": "v6.1.4", "storeUrl": "https://apps.apple.com/tw/app/hami-book-%E7%84%A1%E9%99%90%E6%9A%A2%E8%AE%80%E7%9C%9F%E5%88%92%E7%AE%97/id330012893", "appleId": "330012893"}, {"appName": "花東醫療共照網", "org": "花蓮慈濟醫院", "masVersion": "v2.0.2", "storeUrl": "", "appleId": ""}, {"appName": "PhilMoney:JP Send Money to PH", "org": "KABAYAN International Ltd", "masVersion": "v3.0.3", "storeUrl": "https://apps.apple.com/tw/app/philmoney-jp-send-money-to-ph/id6476266296", "appleId": "6476266296"}, {"appName": "電子支付", "org": "歐付寶電子支付股份有限公司", "masVersion": "v2.44.1", "storeUrl": "https://apps.apple.com/tw/app/id579207122", "appleId": "579207122"}, {"appName": "富邦e+", "org": "富邦綜合證券股份有限公司", "masVersion": "v6.20", "storeUrl": "https://apps.apple.com/tw/app/富邦e/id954936355", "appleId": "954936355"}, {"appName": "SCION IoT", "org": "禾聯碩股份有限公司", "masVersion": "1.2.2025050801", "storeUrl": "https://apps.apple.com/tw/app/scion-iot/id1616129279", "appleId": "1616129279"}, {"appName": "TSLifeRita", "org": "台新人壽保險股份有限公司", "masVersion": "v2.0", "storeUrl": "", "appleId": ""}, {"appName": "MY TTGO", "org": "小驢行股份有限公司", "masVersion": "v1.0.5", "storeUrl": "https://apps.apple.com/tw/app/my-ttgo/id6446251765", "appleId": "6446251765"}, {"appName": "SecuX Wallet", "org": "安瀚科技股份有限公司", "masVersion": "v3.1.05", "storeUrl": "https://apps.apple.com/tw/app/secux-wallet/id1628469822", "appleId": "1628469822"}, {"appName": "阿謎GO", "org": "國立自然科學博物館", "masVersion": "v1.3.2", "storeUrl": "https://apps.apple.com/us/app/%E9%98%BF%E8%AC%8Ego/id6459355056", "appleId": "6459355056"}, {"appName": "Drone Map - 無人機行動服務", "org": "關貿網路股份有限公司", "masVersion": "v2.2.9", "storeUrl": "", "appleId": ""}, {"appName": "CSchool 微校園", "org": "思騰資訊有限公司", "masVersion": "v1.0.44", "storeUrl": "https://apps.apple.com/tw/app/cschool-%E5%BE%AE%E6%A0%A1%E5%9C%92/id6444715607", "appleId": "6444715607"}, {"appName": "彰化校園e指通", "org": "全誼資訊股份有限公司", "masVersion": "v1.01.200", "storeUrl": "https://apps.apple.com/tw/app/id1605058494", "appleId": "1605058494"}, {"appName": "警政服務", "org": "凌群電腦股份有限公司", "masVersion": "v8.8.1", "storeUrl": "https://apps.apple.com/tw/app/id544121843", "appleId": "544121843"}, {"appName": "運動禁藥查詢", "org": "教育部體育署", "masVersion": "v1.8", "storeUrl": "https://apps.apple.com/tw/app/運動禁藥查詢/id1587845242", "appleId": "1587845242"}, {"appName": "健康小蜜蜂 HealthBee", "org": "睿傳數據股份有限公司", "masVersion": "v3.8.4", "storeUrl": "https://apps.apple.com/tw/app/healthbee-%E5%81%A5%E5%BA%B7%E5%B0%8F%E8%9C%9C%E8%9C%82/id1522638527", "appleId": "1522638527"}, {"appName": "All都賣", "org": "和盟電子商務股份有限公司", "masVersion": "v1.1.1", "storeUrl": "https://apps.apple.com/tw/app/all%E9%83%BD%E8%B3%A3/id6695745028", "appleId": "6695745028"}, {"appName": "公勝 mAgent+", "org": "公勝保險經紀人股份有限公司", "masVersion": "v3.1.7", "storeUrl": "https://apps.apple.com/tw/app/公勝-magent/id1594338738", "appleId": "1594338738"}, {"appName": "智生活", "org": "今網智慧科技股份有限公司", "masVersion": "v4.2.0", "storeUrl": "", "appleId": ""}, {"appName": "全盈+PAY Global", "org": "全盈支付金融科技股份有限公司", "masVersion": "v1.0.0", "storeUrl": "", "appleId": ""}, {"appName": "宏遠證券「Phone神榜」", "org": "宏遠證券股份有限公司", "masVersion": "v3.0.1.0", "storeUrl": "https://apps.apple.com/tw/app/宏遠證券-phone神榜/id380415171", "appleId": "380415171"}, {"appName": "全支付商店後台", "org": "全支付電子支付股份有限公司", "masVersion": "v1.1.13", "storeUrl": "https://apps.apple.com/tw/app/全支付商店後台/id1620313383", "appleId": "1620313383"}, {"appName": "環保集點 GreenPoint (新版)", "org": "環境部", "masVersion": "v1.4.1", "storeUrl": "https://apps.apple.com/tw/app/%E7%92%B0%E4%BF%9D%E9%9B%86%E9%BB%9E-green-point-%E6%96%B0%E7%89%88/id1457639351", "appleId": "1457639351"}, {"appName": "群益贏家 PRO", "org": "群益金鼎證券", "masVersion": "v38(4.0.0.98)", "storeUrl": "", "appleId": ""}, {"appName": "合庫金證點", "org": "合作金庫證券股份有限公司", "masVersion": "v1.2504.0", "storeUrl": "https://apps.apple.com/tw/app/合庫金證點/id1659755978", "appleId": "1659755978"}, {"appName": "蝦皮購物", "org": "新加坡商蝦皮娛樂電商有限公司台灣分公司", "masVersion": "v3.43.95", "storeUrl": "https://apps.apple.com/tw/app/id959841107", "appleId": "959841107"}, {"appName": "臺北市立聯合醫院行動掛號", "org": "臺北市立聯合醫院", "masVersion": "v1.40.38", "storeUrl": "https://apps.apple.com/tw/app/%E8%87%BA%E5%8C%97%E5%B8%82%E7%AB%8B%E8%81%AF%E5%90%88%E9%86%AB%E9%99%A2%E8%A1%8C%E5%8B%95%E6%8E%9B%E8%99%9F/id705804124", "appleId": "705804124"}, {"appName": "玉山證券 e櫃檯", "org": "玉山綜合證券股份有限公司", "masVersion": "v1.1.20250326", "storeUrl": "https://apps.apple.com/tw/app/%E7%8E%89%E5%B1%B1%E8%AD%89%E5%88%B8e%E6%AB%83%E5%8F%B0/id6447715787", "appleId": "6447715787"}, {"appName": "淡水一信行動銀行+", "org": "淡水第一信用合作社", "masVersion": "v1.0.3", "storeUrl": "", "appleId": ""}, {"appName": "竹市校園智慧通", "org": "澔學學習股份有限公司", "masVersion": "v1.1.8", "storeUrl": "https://apps.apple.com/tw/app/%E7%AB%B9%E5%B8%82%E6%A0%A1%E5%9C%92%E6%99%BA%E6%85%A7%E9%80%9A/id6464330836", "appleId": "6464330836"}, {"appName": "奇小葳", "org": "奇唯科技股份有限公司", "masVersion": "v1.6.1", "storeUrl": "https://apps.apple.com/us/app/奇小葳/id1501496300", "appleId": "1501496300"}, {"appName": "健康行動 go", "org": "優品生醫股份有限公司", "masVersion": "v144.0.13(4.0.13)", "storeUrl": "https://apps.apple.com/tw/app/健康行動go/id1437488996", "appleId": "1437488996"}, {"appName": "電力即點", "org": "果思設計股份有限公司", "masVersion": "v2.3.0 (2)", "storeUrl": "", "appleId": ""}, {"appName": "SSP - SecuShare Pro", "org": "網擎資訊軟體股份有限公司", "masVersion": "v4.2.5", "storeUrl": "https://apps.apple.com/tw/app/ssp-secushare-pro/id1594804754", "appleId": "1594804754"}, {"appName": "街口支付", "org": "街口網路金融科技股份有限公司", "masVersion": "v10.21.1", "storeUrl": "https://play.google.com/store/apps/details?id=com.jkos.app", "appleId": ""}, {"appName": "橘子支付", "org": "橘子支行動支付股份有限公司", "masVersion": "v1.6.239.554", "storeUrl": "https://apps.apple.com/tw/app/橘子支付/id1071518430", "appleId": "1071518430"}, {"appName": "桃園國際機場", "org": "桃園國際機場股份有限公司", "masVersion": "v3.1.4", "storeUrl": "https://apps.apple.com/tw/app/%E6%A1%83%E5%9C%92%E5%9C%8B%E9%9A%9B%E6%A9%9F%E5%A0%B4/id909195242", "appleId": "909195242"}, {"appName": "林務e指通", "org": "豐醇科技有限公司", "masVersion": "v541", "storeUrl": "", "appleId": ""}, {"appName": "長照司機端", "org": "艾云顧問股份有限公司", "masVersion": "v1.0.0", "storeUrl": "https://apps.apple.com/tw/app/ltcdriver", "appleId": ""}, {"appName": "陸軍多元管理", "org": "寬霖科技股份有限公司", "masVersion": "v1.0", "storeUrl": "", "appleId": ""}, {"appName": "HCare 3T", "org": "高登智慧科技股份有限公司", "masVersion": "v3.0.34", "storeUrl": "https://apps.apple.com/tw/app/hcare-3t/id6443729005", "appleId": "6443729005"}, {"appName": "Easy Wallet 悠遊付", "org": "悠遊卡股份有限公司", "masVersion": "v3.1.3", "storeUrl": "https://apps.apple.com/tw/app/easy-wallet-%E6%82%A0%E9%81%8A%E4%BB%98/id786065396", "appleId": "786065396"}, {"appName": "悠遊付店家管理後台", "org": "悠遊卡股份有限公司", "masVersion": "v2.0.8", "storeUrl": "https://apps.apple.com/tw/app/%E6%82%A0%E9%81%8A%E4%BB%98%E7%89%B9%E5%BA%97/id1490223102", "appleId": "1490223102"}, {"appName": "新光三越", "org": "新光三越百貨股份有限公司", "masVersion": "v5.26.1", "storeUrl": "", "appleId": ""}];
-
 let MAS_DATA = DEFAULT_DATA;
 let stopFlag = false;
 let currentFilter = 'all';
 let searchQuery = '';
-let resultsMap = {}; // appleId/index → result
 
-// ── 正規化版次 ──
-function normalizeVer(v) {
-  return String(v || '').replace(/^v/i, '').trim();
+// ── v2.0 智慧版次正規化 ──────────────────────────
+function normalizeVer(ver) {
+  let v = String(ver || '').trim();
+  // ① 去前綴 v
+  v = v.replace(/^v/i, '');
+  // ② 括號處理
+  const m = v.match(/\(([^)]+)\)/);
+  if (m) {
+    const inner = m[1].trim();
+    if (/^\d+\.\d+/.test(inner)) {
+      // 括號內有小數點 → 視為版次，直接取用
+      return inner;
+    } else {
+      // 純數字 → build碼，移除括號
+      v = v.replace(/\([^)]*\)/g, '').trim();
+    }
+  }
+  // ③ beta/rc/snapshot 格式 → 取主版號
+  v = v.replace(/[-+].*$/, '');
+  return v.trim();
+}
+
+function compareVersions(mas, store) {
+  const nm = normalizeVer(mas);
+  const ns = normalizeVer(store);
+  const rawMatch = mas.replace(/^v/i,'').trim() === store.replace(/^v/i,'').trim();
+  const normMatch = nm === ns;
+  if (rawMatch) return { result: 'match', normalized: false, nm, ns };
+  if (normMatch) return { result: 'fuzzy', normalized: true, nm, ns };
+  return { result: 'mismatch', normalized: false, nm, ns };
 }
 
 // ── iTunes Lookup ──
 async function fetchStoreVersion(appleId) {
   try {
-    const url = `https://itunes.apple.com/lookup?id=${appleId}&country=tw`;
-    const res = await fetch(url);
+    const res = await fetch(`https://itunes.apple.com/lookup?id=${appleId}&country=tw`);
     if (!res.ok) return null;
     const data = await res.json();
     return data.resultCount > 0 ? (data.results[0].version || null) : null;
@@ -392,6 +263,8 @@ function renderTable(data) {
   const tbody = document.getElementById('tbody');
   tbody.innerHTML = '';
   data.forEach((app, i) => {
+    const normMas = normalizeVer(app.masVersion);
+    const showNorm = normMas !== app.masVersion.replace(/^v/i,'');
     const tr = document.createElement('tr');
     tr.id = `row-${i}`;
     tr.dataset.idx = i;
@@ -402,10 +275,15 @@ function renderTable(data) {
         <div class="app-name">${esc(app.appName)}</div>
         <div class="app-org">${esc(app.org)}</div>
       </td>
-      <td><span class="ver-tag ver-mas">${esc(app.masVersion)}</span></td>
-      <td><span class="ver-tag ver-store loading" id="vs-${i}">—</span></td>
+      <td>
+        <span class="ver-tag ver-mas">${esc(app.masVersion)}</span>
+        ${showNorm ? `<div class="ver-norm">正規化→ ${esc(normMas)}</div>` : ''}
+      </td>
+      <td><span class="ver-tag ver-store loading" id="vs-${i}">—</span><div id="vn-${i}"></div></td>
       <td><span class="status-badge checking" id="sb-${i}">⏳ 待查</span></td>
-      <td>${app.storeUrl ? `<a href="${esc(app.storeUrl)}" target="_blank" class="store-link">🍎 App Store ↗</a>` : '<span style="color:var(--muted);font-size:11px">無商店連結</span>'}</td>
+      <td>${app.storeUrl
+        ? `<a href="${esc(app.storeUrl)}" target="_blank" class="store-link">🍎 App Store ↗</a>`
+        : '<span style="color:var(--muted);font-size:11px">無商店連結</span>'}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -422,9 +300,7 @@ async function runCheck() {
   document.getElementById('btnRun').disabled = true;
   document.getElementById('btnStop').style.display = 'inline-flex';
   document.getElementById('btnExport').disabled = false;
-
   renderTable(MAS_DATA);
-
   const pw = document.getElementById('progressWrap');
   pw.classList.add('show');
   const total = MAS_DATA.length;
@@ -434,10 +310,9 @@ async function runCheck() {
     if (stopFlag) break;
     const app = MAS_DATA[i];
     const vsEl = document.getElementById(`vs-${i}`);
+    const vnEl = document.getElementById(`vn-${i}`);
     const sbEl = document.getElementById(`sb-${i}`);
     const row  = document.getElementById(`row-${i}`);
-
-    // 更新進度
     done = i + 1;
     const pct = Math.round((done / total) * 100);
     document.getElementById('progressTxt').textContent = `${done}/${total}：${app.appName}`;
@@ -455,42 +330,43 @@ async function runCheck() {
       vsEl.textContent = '查詢中...';
       sbEl.className = 'status-badge checking';
       sbEl.textContent = '⏳ 查詢中';
-
       const storeVer = await fetchStoreVersion(app.appleId);
-
       if (!storeVer) {
         vsEl.className = 'ver-tag ver-store error';
         vsEl.textContent = '查詢失敗';
         sbEl.className = 'status-badge error';
-        sbEl.textContent = '⚡ 查詢失敗';
+        sbEl.textContent = '? 查詢失敗';
         row.dataset.status = 'error';
       } else {
         vsEl.textContent = storeVer;
-        const masN = normalizeVer(app.masVersion);
-        const stoN = normalizeVer(storeVer);
-        if (masN === stoN) {
+        const cmp = compareVersions(app.masVersion, storeVer);
+        if (cmp.result === 'match') {
           vsEl.className = 'ver-tag ver-store match';
           sbEl.className = 'status-badge match';
           sbEl.textContent = '✓ 一致';
           row.dataset.status = 'match';
+        } else if (cmp.result === 'fuzzy') {
+          vsEl.className = 'ver-tag ver-store fuzzy';
+          sbEl.className = 'status-badge fuzzy';
+          sbEl.textContent = '⚡ 格式不同但相符';
+          vnEl.innerHTML = `<div class="norm-note">正規化後均為 ${esc(cmp.nm)}</div>`;
+          row.dataset.status = 'fuzzy';
         } else {
           vsEl.className = 'ver-tag ver-store mismatch';
           sbEl.className = 'status-badge mismatch';
-          sbEl.textContent = '⚠ 不符';
+          sbEl.textContent = '⚠ 版次不符';
           row.dataset.status = 'mismatch';
-          // 顯示版次差異
-          vsEl.title = `MAS: ${app.masVersion}  →  App Store: ${storeVer}`;
         }
       }
-      resultsMap[i] = { app, storeVer, status: row.dataset.status };
       await new Promise(r => setTimeout(r, 300));
     }
-
     applyFilterAndSearch();
     updateStats();
   }
 
-  const finalTxt = stopFlag ? `⏸ 已暫停（完成 ${done}/${total} 筆）` : `✅ 查詢完成，共 ${total} 筆`;
+  const finalTxt = stopFlag
+    ? `⏸ 已暫停（完成 ${done}/${total} 筆）`
+    : `✅ 查詢完成，共 ${total} 筆`;
   document.getElementById('progressTxt').textContent = finalTxt;
   document.getElementById('progressSub').textContent = '';
   isRunning = false;
@@ -501,24 +377,24 @@ async function runCheck() {
 
 function stopCheck() { stopFlag = true; }
 
-// ── 統計 ──
 function updateStats() {
   const rows = document.querySelectorAll('#tbody tr[data-status]');
-  let match=0, mismatch=0, nostore=0, pending=0;
+  let match=0,mismatch=0,nostore=0,pending=0,fuzzy=0;
   rows.forEach(r => {
     const s = r.dataset.status;
-    if (s==='match') match++;
-    else if (s==='mismatch') mismatch++;
-    else if (s==='nostore') nostore++;
-    else if (s==='pending'||s==='checking') pending++;
+    if(s==='match') match++;
+    else if(s==='mismatch') mismatch++;
+    else if(s==='nostore') nostore++;
+    else if(s==='fuzzy') fuzzy++;
+    else if(s==='pending'||s==='checking') pending++;
   });
-  document.getElementById('sMatch').textContent = match || '—';
-  document.getElementById('sMismatch').textContent = mismatch || '—';
-  document.getElementById('sNoStore').textContent = nostore || '—';
-  document.getElementById('sPending').textContent = pending || '—';
+  document.getElementById('sMatch').textContent = match||'—';
+  document.getElementById('sFuzzy').textContent = fuzzy||'—';
+  document.getElementById('sMismatch').textContent = mismatch||'—';
+  document.getElementById('sNoStore').textContent = nostore||'—';
+  document.getElementById('sPending').textContent = pending||'—';
 }
 
-// ── 篩選 + 搜尋 ──
 function setFilter(type, btn) {
   currentFilter = type;
   document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
@@ -530,8 +406,8 @@ function applySearch() {
   applyFilterAndSearch();
 }
 function applyFilterAndSearch() {
-  document.querySelectorAll('#tbody tr[data-status]').forEach((row, i) => {
-    const statusOk = currentFilter === 'all' || row.dataset.status === currentFilter;
+  document.querySelectorAll('#tbody tr[data-status]').forEach(row => {
+    const statusOk = currentFilter==='all' || row.dataset.status===currentFilter;
     const idx = parseInt(row.dataset.idx);
     const app = MAS_DATA[idx];
     const searchOk = !searchQuery ||
@@ -541,16 +417,16 @@ function applyFilterAndSearch() {
   });
 }
 
-// ── 匯出不符清單 CSV ──
 function exportCSV() {
   const rows = document.querySelectorAll('#tbody tr[data-status="mismatch"]');
-  if (rows.length === 0) { alert('目前無版次不符的資料'); return; }
-  let csv = '\uFEFFApp名稱,送檢單位,MAS登錄版次,App Store現版次,商店連結\n';
+  if (!rows.length) { alert('目前無版次不符的資料'); return; }
+  let csv = '\uFEFFApp名稱,送檢單位,MAS登錄版次,MAS正規化版次,App Store現版次,商店連結\n';
   rows.forEach(row => {
     const idx = parseInt(row.dataset.idx);
     const app = MAS_DATA[idx];
     const storeVer = document.getElementById(`vs-${idx}`)?.textContent || '';
-    csv += `"${app.appName}","${app.org}","${app.masVersion}","${storeVer}","${app.storeUrl}"\n`;
+    const normMas = normalizeVer(app.masVersion);
+    csv += `"${app.appName}","${app.org}","${app.masVersion}","${normMas}","${storeVer}","${app.storeUrl}"\n`;
   });
   const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
@@ -559,32 +435,26 @@ function exportCSV() {
   a.click();
 }
 
-// ── 上傳 Excel ──
 document.getElementById('fileInput').addEventListener('change', async function(e) {
   const file = e.target.files[0];
   if (!file) return;
   const label = document.getElementById('uploadLabel');
   label.textContent = '⏳ 解析中...';
-
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf, {type:'array'});
   const ws = wb.Sheets[wb.SheetNames[0]];
   const rows = XLSX.utils.sheet_to_json(ws, {defval:''});
-
-  // 自動偵測欄位
   const colMap = {};
   if (rows.length > 0) {
-    const keys = Object.keys(rows[0]);
-    keys.forEach(k => {
-      if (k.includes('App 名稱')||k.includes('app名稱')) colMap.appName = k;
-      if (k.includes('送檢單位')) colMap.org = k;
-      if (k.includes('MAS登錄版次')||k.includes('版次')||k.includes('程式版本')) colMap.masVersion = k;
-      if (k.includes('App Store 網址')||k.includes('商店')) colMap.storeUrl = k;
-      if (k.includes('Apple ID')||k.includes('Package')) colMap.appleId = k;
-      if (k.includes('作業系統')) colMap.os = k;
+    Object.keys(rows[0]).forEach(k => {
+      if (k.includes('App 名稱')||k.includes('app名稱')) colMap.appName=k;
+      if (k.includes('送檢單位')) colMap.org=k;
+      if (k.includes('MAS登錄版次')||k.includes('版次')||k.includes('程式版本')) colMap.masVersion=k;
+      if (k.includes('App Store 網址')||k.includes('商店')) colMap.storeUrl=k;
+      if (k.includes('Apple ID')||k.includes('Package')) colMap.appleId=k;
+      if (k.includes('作業系統')) colMap.os=k;
     });
   }
-
   const parsed = rows
     .filter(r => !colMap.os || String(r[colMap.os]||'').toLowerCase().includes('ios'))
     .map(r => ({
@@ -595,63 +465,42 @@ document.getElementById('fileInput').addEventListener('change', async function(e
       appleId: (() => {
         let id = String(r[colMap.appleId]||'').replace('nan','').trim();
         if (/^\d+$/.test(id)) return id;
-        // 嘗試從 URL 解析
         const m = String(r[colMap.storeUrl]||'').match(/\/id(\d+)/);
         return m ? m[1] : '';
       })()
     }));
-
-  if (parsed.length === 0) {
-    alert('找不到 iOS 資料，請確認欄位是否正確');
-    label.textContent = '📂 上傳 MAS Excel 檔案（.xlsx）';
-    label.classList.remove('loaded');
-    return;
-  }
-
+  if (!parsed.length) { alert('找不到 iOS 資料'); label.textContent='📂 上傳 MAS Excel 檔案（.xlsx）'; label.classList.remove('loaded'); return; }
   MAS_DATA = parsed;
   label.textContent = `✅ ${file.name}`;
   label.classList.add('loaded');
   document.getElementById('dataSourceTag').textContent = `資料來源：${file.name}（iOS ${parsed.length} 筆）`;
   document.getElementById('sTotal').textContent = parsed.length;
   document.getElementById('sQueryable').textContent = parsed.filter(r=>r.appleId).length;
-  document.getElementById('sMismatch').textContent = '—';
-  document.getElementById('sMatch').textContent = '—';
-  document.getElementById('sNoStore').textContent = '—';
-  document.getElementById('sPending').textContent = '—';
+  ['sMatch','sFuzzy','sMismatch','sNoStore','sPending'].forEach(id => document.getElementById(id).textContent='—');
   document.getElementById('tbody').innerHTML = `<tr><td colspan="6"><div class="empty"><div class="ico">📋</div><p>Excel 載入完成（iOS ${parsed.length} 筆），點選「開始比對查詢」</p></div></td></tr>`;
   document.getElementById('progressWrap').classList.remove('show');
-  resultsMap = {};
 });
-
-// ── 工具 ──
-function esc(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 
 function resetAll() {
   if (isRunning) return;
-  stopFlag = false;
   MAS_DATA = DEFAULT_DATA;
-  resultsMap = {};
-  currentFilter = 'all';
-  searchQuery = '';
-  document.getElementById('searchInput').value = '';
-  document.querySelectorAll('.f-btn').forEach((b,i) => b.classList.toggle('active', i===0));
-  document.getElementById('tbody').innerHTML = `<tr><td colspan="6"><div class="empty"><div class="ico">📋</div><p>點選「開始比對查詢」開始即時查詢，或先上傳新版 Excel</p></div></td></tr>`;
-  document.getElementById('sMatch').textContent = '—';
-  document.getElementById('sMismatch').textContent = '—';
-  document.getElementById('sNoStore').textContent = '—';
-  document.getElementById('sPending').textContent = '—';
-  document.getElementById('sTotal').textContent = DEFAULT_DATA.length;
-  document.getElementById('sQueryable').textContent = DEFAULT_DATA.filter(r=>r.appleId).length;
+  stopFlag = false; currentFilter='all'; searchQuery='';
+  document.getElementById('searchInput').value='';
+  document.querySelectorAll('.f-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+  document.getElementById('tbody').innerHTML=`<tr><td colspan="6"><div class="empty"><div class="ico">📋</div><p>點選「開始比對查詢」開始即時查詢</p></div></td></tr>`;
+  ['sMatch','sFuzzy','sMismatch','sNoStore','sPending'].forEach(id=>document.getElementById(id).textContent='—');
+  document.getElementById('sTotal').textContent=DEFAULT_DATA.length;
+  document.getElementById('sQueryable').textContent=DEFAULT_DATA.filter(r=>r.appleId).length;
   document.getElementById('progressWrap').classList.remove('show');
-  document.getElementById('barFill').style.width = '0%';
-  document.getElementById('btnExport').disabled = true;
-  document.getElementById('uploadLabel').textContent = '📂 上傳 MAS Excel 檔案（.xlsx）';
+  document.getElementById('barFill').style.width='0%';
+  document.getElementById('btnExport').disabled=true;
+  document.getElementById('uploadLabel').textContent='📂 上傳 MAS Excel 檔案（.xlsx）';
   document.getElementById('uploadLabel').classList.remove('loaded');
-  document.getElementById('dataSourceTag').textContent = `資料來源：內建預設資料（${DEFAULT_DATA.length} 筆 iOS）`;
-  document.getElementById('fileInput').value = '';
+  document.getElementById('dataSourceTag').textContent=`資料來源：內建預設資料（${DEFAULT_DATA.length} 筆 iOS）`;
+  document.getElementById('fileInput').value='';
 }
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 </script>
 
 </body>
